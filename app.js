@@ -170,7 +170,7 @@ function renderProducts(filter = "All") {
         const saving = product.originalPrice - product.price;
 
         return `
-            <article class="product-card" style="--delay: ${index * 35}ms" onclick="location.href='product-detail.html?id=${product.id}'">
+            <article class="product-card" style="--delay: ${index * 35}ms" onclick="location.href='/product/${product.id}'">
                 <div class="product-media">
                     <img src="${encodeURI(product.image)}" alt="${product.name}" loading="eager" decoding="async" style="object-position: ${position}">
                     <span class="product-cat">${product.category}</span>
