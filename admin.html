@@ -236,7 +236,7 @@ function renderProducts() {
     products.forEach((p) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><img src="${encodeURI(p.image || p.images?[0] || '')}" alt=""></td>
+            <td><img src="${encodeURI(p.image || (p.images && p.images[0]) || '')}" alt=""></td>
             <td><strong>${p.name}</strong></td>
             <td>${p.category}</td>
             <td>₹${p.price}</td>
