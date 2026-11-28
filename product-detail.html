@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sanmita Globals — Product Details</title>
-<link rel="icon" href="Logo.jpeg">
+<link rel="icon" href="Logo.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -50,7 +50,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a href="/" class="brand">
-            <img src="Logo.jpeg" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
+            <img src="Logo.png" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
             <span class="brand-copy">
                 <span class="brand-name">Sanmita</span>
                 <span class="brand-sub">Globals · Bengaluru</span>
@@ -336,7 +336,7 @@ function startRazorpayCheckout() {
         "currency": "INR",
         "name": "Sanmita Globals",
         "description": `${product.name} (${itemWeightText}) x ${qty}`,
-        "image": "Logo.jpeg",
+        "image": "Logo.png",
         "handler": function (response){
             alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
             // Save order to Supabase / clear cart
