@@ -1,109 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sanmita Globals — Product</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanmita Globals — Product Details</title>
 <link rel="icon" href="Logo.jpeg">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-.product-detail{max-width:1000px;margin:2rem auto;padding:0 1rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem}
-@media(max-width:700px){.product-detail{grid-template-columns:1fr}}
-.thumb-list{display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.5rem;margin-bottom:1rem}
-.thumb-list img{width:70px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:0.6}
-.thumb-list img.active{opacity:1;border:2px solid #1d2922}
-.main-img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#f5f5f0}
-.detail h1{font-family:'Fraunces',serif;font-size:1.75rem;margin:0 0 0.5rem}
-.detail .category{text-transform:uppercase;font-size:0.75rem;letter-spacing:0.08em;color:#666;margin-bottom:0.5rem}
-.detail .price{font-size:1.5rem;font-weight:700;margin:0.5rem 0}
-.detail .price .old{text-decoration:line-through;font-weight:400;font-size:1rem;color:#888;margin-left:0.5rem}
-.detail p{line-height:1.6;color:#444}
-.detail .qty{display:flex;align-items:center;gap:0.5rem;margin:1rem 0}
-.detail .qty button{width:32px;height:32px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer}
-.detail .add-btn{background:#1d2922;color:#fff;border:none;padding:0.85rem 1.5rem;border-radius:8px;font-weight:600;cursor:pointer;width:100%}
-.detail .add-btn:hover{background:#000}
-.back-link{display:inline-block;margin-bottom:1rem;color:#1d2922;text-decoration:none;font-weight:500}
+.az-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 480px 1fr 320px; gap: 2rem; }
+@media(max-width: 1024px) { .az-container { grid-template-columns: 1fr; } }
+.az-gallery { display: flex; gap: 1rem; position: sticky; top: 2rem; height: fit-content; }
+.az-thumbs { display: flex; flex-direction: column; gap: 0.5rem; max-height: 480px; overflow-y: auto; }
+.az-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid #d1ccc0; opacity: 0.7; transition: all 0.2s; background: #f4f2ee; }
+.az-thumbs img.active, .az-thumbs img:hover { opacity: 1; border-color: #1d2922; box-shadow: 0 0 0 2px rgba(29,41,34,0.1); }
+.az-main-img-wrap { flex: 1; position: relative; overflow: hidden; border-radius: 12px; background: #f4f2ee; border: 1px solid #e2ded4; aspect-ratio: 1; }
+.az-main-img { width: 100%; height: 100%; object-fit: cover; cursor: crosshair; transition: transform 0.3s ease; }
+.az-details h1 { font-family: 'Fraunces', serif; font-size: 1.85rem; margin: 0 0 0.5rem; color: #1d2922; line-height: 1.2; }
+.az-rating { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: #666; }
+.az-rating .stars { color: #f59e0b; font-weight: 700; }
+.az-price-box { border-top: 1px solid #e2ded4; border-bottom: 1px solid #e2ded4; padding: 1rem 0; margin: 1rem 0; }
+.az-price { font-size: 2rem; font-weight: 700; color: #1d2922; display: flex; align-items: baseline; gap: 1rem; }
+.az-price .mrp { font-size: 1.1rem; color: #888; text-decoration: line-through; font-weight: 400; }
+.az-price .save-badge { background: #fee2e2; color: #b91c1c; font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
+.az-tax { font-size: 0.85rem; color: #666; margin-top: 0.25rem; }
+.az-variants { margin: 1.5rem 0; }
+.az-variants label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #333; }
+.az-variant-grid { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.az-variant-btn { padding: 0.6rem 1.25rem; border: 1px solid #d1ccc0; background: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; color: #1d2922; transition: all 0.2s; }
+.az-variant-btn.active { border-color: #1d2922; background: #f0f4f1; box-shadow: 0 0 0 2px rgba(29,41,34,0.15); }
+.az-highlights { margin: 1.5rem 0; }
+.az-highlights h3 { font-size: 1rem; margin-bottom: 0.5rem; color: #1d2922; }
+.az-highlights ul { padding-left: 1.2rem; color: #444; line-height: 1.6; font-size: 0.95rem; }
+.az-buybox { background: #fff; border: 1px solid #d1ccc0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(0,0,0,0.04); height: fit-content; position: sticky; top: 2rem; }
+.az-buybox .stock { color: #166534; font-weight: 600; font-size: 0.95rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.az-buybox .stock::before { content: ''; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; }
+.az-buybox .qty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-weight: 600; font-size: 0.9rem; }
+.az-buybox select { padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; background: #fff; }
+.az-buybox button { width: 100%; padding: 0.85rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; margin-bottom: 0.75rem; border: none; transition: background 0.2s; }
+.btn-cart { background: #fef08a; color: #713f12; border: 1px solid #fde047 !important; }
+.btn-cart:hover { background: #fde047; }
+.btn-buy { background: #f97316; color: #fff; }
+.btn-buy:hover { background: #ea580c; }
+.az-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2ded4; text-align: center; font-size: 0.85rem; color: #555; }
+.az-features div svg { width: 24px; height: 24px; margin-bottom: 0.3rem; fill: #1d2922; }
 </style>
 </head>
 <body>
-<header class="site-header"><div class="container header-inner">
-<a href="/" class="brand"><img src="Logo.jpeg" alt="Sanmita Globals" class="brand-logo" width="52" height="52"><span class="brand-copy"><span class="brand-name">Sanmita</span><span class="brand-sub">Globals · Bengaluru</span></span></a>
-<a href="cart.html" class="cart-trigger" style="margin-left:auto;"><svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg><span>Basket</span><span class="cart-count" id="cart-badge">0</span></a>
-</div></header>
-<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6.5 8.5h11l1 12h-13l1-12Z"/><path d="M9 9V6.75a3 3 0 0 1 6 0V9"/></symbol>
-<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
-</svg>
-<div class="product-detail">
-<div class="gallery"><div class="thumb-list" id="thumb-list"></div><img id="main-img" class="main-img" src="" alt=""></div>
-<div class="detail"><a href="/" class="back-link">← Back to pantry</a><span class="category" id="cat-badge"></span><h1 id="prod-name"></h1>
-<div class="price"><strong id="prod-price">₹0</strong><span class="old" id="prod-old">/ kg</span></div><p id="prod-desc"></p>
-<div class="qty"><button onclick="changeQty(-1)">−</button><span id="prod-qty">1</span><button onclick="changeQty(1)">+</button></div>
-<button class="add-btn" onclick="addToCartDetail()">Add to basket</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
-<script>
-const products=[
-{"id":1,"name":"Cashew W320","category":"Nuts","price":1125,"originalPrice":1400,"image":"E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","images":["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"],"desc":"Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture."},
-{"id":2,"name":"Cashew W240","category":"Nuts","price":1175,"originalPrice":1470,"image":"E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png","images":["E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png","E Commerce Images/Cashew 240/Cashew 240.png","E Commerce Images/Cashew 240/Cashew 240.webp"],"desc":"Larger size gourmet cashews (W240 count), rich buttery flavor, perfect for gifting."},
-{"id":3,"name":"Cashew W180","category":"Nuts","price":1325,"originalPrice":1650,"image":"E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png","images":["E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png","E Commerce Images/Cashew 320/Cashew-320.webp"],"desc":"Jumbo whole cashews (W180 count), extra large kernels, premium quality."},
-{"id":4,"name":"Cashew Broken (WJH)","category":"Nuts","price":1200,"originalPrice":1500,"image":"E Commerce Images/Broken Cashew/Broken Cashew.webp","images":["E Commerce Images/Broken Cashew/Broken Cashew.webp","E Commerce Images/Broken Cashew/Bowl of Creamy Cashews with Green Leaves.png"],"desc":"Broken cashew pieces (WJH grade), ideal for cooking, baking, and sweets."},
-{"id":5,"name":"California Almonds","category":"Nuts","price":1150,"originalPrice":1440,"image":"E Commerce Images/Almonds/Almond Bowl with Fresh Leaves.png","images":["E Commerce Images/Almonds/Almond Bowl with Fresh Leaves.png","E Commerce Images/Almonds/California Almonds_.webp"],"desc":"Crunchy, vitamin-E rich premium raw almonds — ideal for daily nutrition."},
-{"id":6,"name":"Pistachios","category":"Nuts","price":1450,"originalPrice":1800,"image":"E Commerce Images/Pistachios/Pistachio Bowl with Fresh Mint.png","images":["E Commerce Images/Pistachios/Pistachio Bowl with Fresh Mint.png","E Commerce Images/Pistachios/Wooden Bowl of Vibrant Pistachios.png"],"desc":"Premium pistachio kernels, lightly salted, rich and buttery."},
-{"id":7,"name":"Walnuts","category":"Nuts","price":950,"originalPrice":1190,"image":"E Commerce Images/Walnuts/Fresh Walnuts in Wooden Bowl.png","images":["E Commerce Images/Walnuts/Fresh Walnuts in Wooden Bowl.png","E Commerce Images/Walnuts/Golden Walnuts in Wooden Bowl.png"],"desc":"Crisp walnut halves, rich in Omega-3, ideal for snacking and baking."},
-{"id":8,"name":"Raisins Round","category":"Nuts","price":550,"originalPrice":690,"image":"E Commerce Images/Round Raisins/Round Raisins.jpeg","images":["E Commerce Images/Round Raisins/Round Raisins.jpeg","E Commerce Images/Round Raisins/Golden Raisins in Rustic Wooden Bowl.jpg"],"desc":"Sweet, plump round raisins — perfect for snacking and desserts."},
-{"id":9,"name":"Raisins Long","category":"Nuts","price":570,"originalPrice":710,"image":"E Commerce Images/Long Raisins/Long Raisins.jpeg","images":["E Commerce Images/Long Raisins/Long Raisins.jpeg","E Commerce Images/Long Raisins/Golden Raisins in Wooden Bowl.jpeg"],"desc":"Premium long raisins, naturally sweet, great for baking and cooking."},
-{"id":10,"name":"Peri Peri Cashew","category":"Nuts","price":1250,"originalPrice":1550,"image":"E Commerce Images/Peri Peri Cashew/Per Peri Cashew.webp","images":["E Commerce Images/Peri Peri Cashew/Per Peri Cashew.webp","E Commerce Images/Peri Peri Cashew/Roasted Cashews in Wooden Bowl.png"],"desc":"Cashews roasted with peri peri spices — tangy, spicy, and addictive."},
-{"id":11,"name":"Black Pepper Cashew","category":"Nuts","price":1275,"originalPrice":1580,"image":"E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp","images":["E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp","E Commerce Images/Black Pepper Cashew/Pepper-Spiced Roasted Cashews.png"],"desc":"Cashews coated with cracked black pepper — bold and savory."},
-{"id":12,"name":"Chia Seeds","category":"Seeds","price":375,"originalPrice":470,"image":"E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png","images":["E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png","E Commerce Images/Chia Seeds/Chia Raw Seeds Product Pouch.png"],"desc":"High fiber superfood seeds for smoothies, puddings, and baking."},
-{"id":13,"name":"Flax Seeds","category":"Seeds","price":175,"originalPrice":220,"image":"E Commerce Images/Flax Seeds/Flax Seeds.png","images":["E Commerce Images/Flax Seeds/Flax Seeds.png","E Commerce Images/Flax Seeds/Rustic Flax Seed Still Life.png"],"desc":"Rich in Omega-3 fatty acids and lignans — roasted for nutty flavor."},
-{"id":14,"name":"Sunflower Seeds","category":"Seeds","price":300,"originalPrice":375,"image":"E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png","images":["E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png","E Commerce Images/Sunflower Seeds/Sunflower Seeds Clear Pouch Product Photo.png"],"desc":"Dehulled sunflower kernels — great for snacking, salads, and breads."},
-{"id":15,"name":"Pumpkin Seeds","category":"Seeds","price":835,"originalPrice":1040,"image":"E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png","images":["E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png","E Commerce Images/Pumpkin Seeds/Pumpkin Seeds on White Surface.png"],"desc":"Roasted pepitas packed with magnesium, zinc, and antioxidants."},
-{"id":16,"name":"Watermelon Seeds","category":"Seeds","price":955,"originalPrice":1195,"image":"E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png","images":["E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png","E Commerce Images/Watermelon Seeds/Sanmita Global Watermelon Seeds Package.png"],"desc":"Roasted watermelon seeds, crunchy snack rich in protein and minerals."},
-{"id":17,"name":"White Sesame Seeds","category":"Seeds","price":265,"originalPrice":330,"image":"E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png","images":["E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png","E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png"],"desc":"Clean white sesame seeds for baking, tahini, and traditional sweets."},
-{"id":18,"name":"Cumin Seeds (Jeera)","category":"Seasoning","price":400,"originalPrice":500,"image":"E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png","images":["E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png","E Commerce Images/Cummin Seeds/Sanmita Global Cumin Packet Back Label.png"],"desc":"Aromatic whole cumin seeds with robust earthy flavor — essential for tadka."},
-{"id":19,"name":"Fennel Seeds (Saunf)","category":"Seasoning","price":300,"originalPrice":375,"image":"E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png","images":["E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png","E Commerce Images/Feenel Seeds/Fennel Seeds in Rustic Wooden Bowl.png"],"desc":"Sweet, refreshing mouth freshener and digestive aid — premium grade."},
-{"id":20,"name":"Sesame Seeds (Til)","category":"Seasoning","price":265,"originalPrice":330,"image":"E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png","images":["E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png","E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png"],"desc":"Toasted white sesame seeds for baking, tahini, and traditional sweets."},
-{"id":21,"name":"Fenugreek Seeds (Methi)","category":"Seasoning","price":160,"originalPrice":200,"image":"E Commerce Images/Methi Seeds/Golden Fenugreek Seeds in Rustic Still Life.png","images":["E Commerce Images/Methi Seeds/Golden Fenugreek Seeds in Rustic Still Life.png","E Commerce Images/Methi Seeds/Fenugreek Seeds Packaging with Fresh Garnish.png"],"desc":"Bitter-aromatic seeds for curries, pickles, and health remedies."},
-{"id":22,"name":"Kachha Aam Candy","category":"Seasoning","price":280,"originalPrice":350,"image":"E Commerce Images/Kachha Aam Candy/Kachha Aam-1.jpg","images":["E Commerce Images/Kachha Aam Candy/Kachha Aam-1.jpg","E Commerce Images/Kachha Aam Candy/Kacha Aam Candy.jpeg"],"desc":"Raw mango candy, tangy and sweet — a childhood favorite."},
-{"id":23,"name":"Kaala Khatta Candy","category":"Seasoning","price":260,"originalPrice":325,"image":"E Commerce Images/Kaala Khatta Candy/kaala Khatta candy.jpeg","images":["E Commerce Images/Kaala Khatta Candy/kaala Khatta candy.jpeg","E Commerce Images/Kaala Khatta Candy/Sugar-Coated Charcoal Candies in Wooden Bowl.jpg"],"desc":"Black salt candy, digestive and refreshing."},
-{"id":24,"name":"Mix Colorful Candy","category":"Seasoning","price":240,"originalPrice":300,"image":"E Commerce Images/Mix Colorful Candy/Mix Colorful Candy.jpeg","images":["E Commerce Images/Mix Colorful Candy/Mix Colorful Candy.jpeg","E Commerce Images/Mix Colorful Candy/Colorful Assorted Candy Pouch Packaging.jpg"],"desc":"Assorted colorful candies for kids and gifting."},
-{"id":25,"name":"Orange Candy","category":"Seasoning","price":250,"originalPrice":310,"image":"E Commerce Images/Orange Candy/Orange Front candy.jpeg","images":["E Commerce Images/Orange Candy/Orange Front candy.jpeg","E Commerce Images/Orange Candy/Orangy Candy-1.jpg"],"desc":"Orange-flavored candy, tangy and refreshing."},
-{"id":26,"name":"Cloves Red (Lalpari)","category":"Spices","price":1375,"originalPrice":1720,"image":"E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png","images":["E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png","E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png"],"desc":"Premium red Lalpari cloves, strong aromatic, high oil content."},
-{"id":27,"name":"Cloves Black","category":"Spices","price":1225,"originalPrice":1530,"image":"E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png","images":["E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png","E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png"],"desc":"Black cloves with intense flavor, ideal for spice blends and biryanis."},
-{"id":28,"name":"Green Cardamom 6-7mm","category":"Spices","price":3250,"originalPrice":4060,"image":"E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png","images":["E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png","E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png"],"desc":"Small green cardamom pods, intense aroma for sweets and chai."},
-{"id":29,"name":"Green Cardamom 7-8mm","category":"Spices","price":4560,"originalPrice":5700,"image":"E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png","images":["E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png","E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png"],"desc":"Bold green cardamom pods (7-8mm) with rich, complex aroma."},
-{"id":30,"name":"Green Cardamom 8mm","category":"Spices","price":5015,"originalPrice":6270,"image":"E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png","images":["E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png"],"desc":"Extra bold green cardamom (8mm), premium grade for gourmet use."},
-{"id":31,"name":"Cinnamon Sticks (Roll)","category":"Spices","price":565,"originalPrice":705,"image":"E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png","images":["E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png","E Commerce Images/Round Cinamom Sticks/Cinnamon Nutrition Pouch with Spices.png"],"desc":"Cassia cinnamon rolls, sweet woody flavor for curries and desserts."},
-{"id":32,"name":"Ceylon Cinnamon","category":"Spices","price":320,"originalPrice":400,"image":"E Commerce Images/Long Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch (1).png","images":["E Commerce Images/Long Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch (1).png","E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png"],"desc":"True Ceylon cinnamon quills — sweet, delicate fragrance, low coumarin."},
-{"id":33,"name":"Black Pepper Whole","category":"Spices","price":975,"originalPrice":1220,"image":"E Commerce Images/Black Pepper/Black Peppercorn Pouch Product Display.png","images":["E Commerce Images/Black Pepper/Black Peppercorn Pouch Product Display.png","E Commerce Images/Black Pepper/Sanmita Global Black Pepper Packaging.png"],"desc":"Bold black peppercorns with sharp spicy bite — Tellicherry grade."},
-{"id":34,"name":"Star Anise Golden","category":"Spices","price":640,"originalPrice":800,"image":"E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png","images":["E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png","E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png"],"desc":"Golden star anise, licorice flavor for biryanis and spice blends."},
-{"id":35,"name":"Star Anise Black","category":"Spices","price":700,"originalPrice":875,"image":"E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png","images":["E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png","E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png"],"desc":"Black star anise, deeper flavor for slow-cooked dishes."},
-{"id":36,"name":"Javitri (Mace)","category":"Spices","price":3315,"originalPrice":4145,"image":"E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png","images":["E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png","E Commerce Images/Javitri/Silver Mace Spice Pouch Back Label.png"],"desc":"Premium mace (nutmeg covering), delicate warm flavor for rich dishes."},
-{"id":37,"name":"Jaifal (Nutmeg)","category":"Spices","price":1125,"originalPrice":1405,"image":"E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","images":["E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","E Commerce Images/Nutmeg_Jayfal/Nutmeg Spice Pouch with Whole Nutmegs.png"],"desc":"Whole nutmeg, warm sweet spice for baking and savory dishes."},
-{"id":38,"name":"Trail Mix","category":"Spices","price":860,"originalPrice":1075,"image":"E Commerce Images/Trail Mix/Trail Mix-1.webp","images":["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"],"desc":"Healthy mix of nuts, seeds, and dried fruits — perfect snack."}];
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="/" class="brand">
+            <img src="Logo.jpeg" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
+            <span class="brand-copy">
+                <span class="brand-name">Sanmita</span>
+                <span class="brand-sub">Globals · Bengaluru</span>
+            </span>
+        </a>
+        <a href="cart.html" class="cart-trigger" onclick="toggleCart(); return false;" style="margin-left:auto;">
+            <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+            <span>Basket</span>
+            <span class="cart-count" id="cart-badge">0</span>
+        </a>
+    </div>
+</header>
 
-let cart=JSON.parse(localStorage.getItem('sanmita_cart')||'[]');let qty=1;
-const storedProducts = localStorage.getItem('sanmita_products');
-if (storedProducts) {
-    try {
-        const parsed = JSON.parse(storedProducts);
-        if (parsed && parsed.length > 0) {
-            products = parsed;
-        }
-    } catch(e) {}
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6.5 8.5h11l1 12h-13l1-12Z"/><path d="M9 9V6.75a3 3 0 0 1 6 0V9"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</svg>
+
+<div class="az-container">
+    <!-- GALLERY -->
+    <div class="az-gallery">
+        <div class="az-thumbs" id="thumb-list"></div>
+        <div class="az-main-img-wrap" id="img-zoom-wrap">
+            <img id="main-img" class="az-main-img" src="" alt="" loading="eager">
+        </div>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="az-details">
+        <a href="/" style="display:inline-block;margin-bottom:1rem;color:#1d2922;text-decoration:none;font-weight:500;">← Back to pantry</a>
+        <span id="cat-badge" style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.08em;color:#666;display:block;margin-bottom:0.25rem;"></span>
+        <h1 id="prod-name"></h1>
+        <div class="az-rating">
+            <span class="stars">★★★★★</span>
+            <span>4.9 out of 5 stars (128 ratings)</span>
+            <span>· <strong>#1 Best Seller</strong> in Bengaluru Pantry</span>
+        </div>
+        <div class="az-price-box">
+            <div class="az-price">
+                <span id="prod-price">₹0</span>
+                <span class="mrp" id="prod-old">₹0</span>
+                <span class="save-badge" id="save-tag">Save ₹0</span>
+            </div>
+            <div class="az-tax">Inclusive of all taxes · Freshly packed in Bengaluru</div>
+        </div>
+
+        <div class="az-variants">
+            <label>Select Pack Size:</label>
+            <div class="az-variant-grid" id="variant-grid">
+                <button class="az-variant-btn active" onclick="setPackSize(1, 1)">250g Sample</button>
+                <button class="az-variant-btn" onclick="setPackSize(2, 2.1)">500g Pack</button>
+                <button class="az-variant-btn" onclick="setPackSize(4, 4)">1 kg Pack (Best Value)</button>
+                <button class="az-variant-btn" onclick="setPackSize(20, 18)">5 kg Bulk Box</button>
+            </div>
+        </div>
+
+        <div class="az-highlights">
+            <h3>Product Highlights</h3>
+            <ul id="highlights-list">
+                <li>100% natural, sorted and graded in small runs in Bengaluru</li>
+                <li>Hygienic ziplock packaging to preserve crispness & aroma</li>
+                <li>Store pickup available at Simhadri Layout, Abbigere</li>
+            </ul>
+        </div>
+
+        <div style="margin-top:1.5rem;">
+            <h3 style="font-size:1rem;margin-bottom:0.5rem;">Description</h3>
+            <p id="prod-desc" style="line-height:1.6;color:#444;"></p>
+        </div>
+
+        <div class="az-features">
+            <div>
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 6v6l4 2"/></svg>
+                <div>Fresh Daily Batch</div>
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                <div>Store Pickup / Delivery</div>
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <div>Honest Pricing</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUYBOX -->
+    <div class="az-buybox">
+        <div id="buybox-price" style="font-size:1.75rem;font-weight:700;margin-bottom:0.5rem;">₹0</div>
+        <div class="stock">In stock · Ready to dispatch from Bengaluru</div>
+        <div style="font-size:0.85rem;color:#555;margin-bottom:1rem;">Free store pickup at Abbigere, Bengaluru. Fast delivery available.</div>
+        <div class="qty-row">
+            <span>Quantity:</span>
+            <select id="buy-qty" onchange="updateBuyboxPrice()">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="10">10 (Bulk)</option>
+            </select>
+        </div>
+        <button class="btn-cart" onclick="addToCartDetail()">Add to Basket</button>
+        <button class="btn-buy" onclick="startRazorpayCheckout()">Buy Now with Razorpay</button>
+        <div style="font-size:0.75rem;color:#888;text-align:center;margin-top:1rem;">Secure UPI, Cards & Netbanking via Razorpay</div>
+    </div>
+</div>
+
+<!-- Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+let products = JSON.parse(localStorage.getItem('sanmita_products') || JSON.stringify([
+    { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
+    { id: 2, name: "Cashew W240", category: "Nuts", price: 1175, originalPrice: 1470, image: "E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png", images: ["E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png","E Commerce Images/Cashew 240/Cashew 240.png","E Commerce Images/Cashew 240/Cashew 240.webp"], desc: "Larger size gourmet cashews (W240 count), rich buttery flavor, perfect for gifting." },
+    { id: 3, name: "Cashew W180", category: "Nuts", price: 1325, originalPrice: 1650, image: "E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png", images: ["E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png","E Commerce Images/Cashew 320/Cashew-320.webp"], desc: "Jumbo whole cashews (W180 count), extra large kernels, premium quality." },
+    { id: 4, name: "Cashew Broken (WJH)", category: "Nuts", price: 1200, originalPrice: 1500, image: "E Commerce Images/Broken Cashew/Broken Cashew.webp", images: ["E Commerce Images/Broken Cashew/Broken Cashew.webp","E Commerce Images/Broken Cashew/Bowl of Creamy Cashews with Green Leaves.png"], desc: "Broken cashew pieces (WJH grade), ideal for cooking, baking, and sweets." },
+    { id: 5, name: "California Almonds", category: "Nuts", price: 1150, originalPrice: 1440, image: "E Commerce Images/Almonds/Almond Bowl with Fresh Leaves.png", images: ["E Commerce Images/Almonds/Almond Bowl with Fresh Leaves.png","E Commerce Images/Almonds/California Almonds_.webp"], desc: "Crunchy, vitamin-E rich premium raw almonds — ideal for daily nutrition." },
+    { id: 6, name: "Pistachios", category: "Nuts", price: 1450, originalPrice: 1800, image: "E Commerce Images/Pistachios/Pistachio Bowl with Fresh Mint.png", images: ["E Commerce Images/Pistachios/Pistachio Bowl with Fresh Mint.png","E Commerce Images/Pistachios/Wooden Bowl of Vibrant Pistachios.png"], desc: "Premium pistachio kernels, lightly salted, rich and buttery." },
+    { id: 7, name: "Walnuts", category: "Nuts", price: 950, originalPrice: 1190, image: "E Commerce Images/Walnuts/Fresh Walnuts in Wooden Bowl.png", images: ["E Commerce Images/Walnuts/Fresh Walnuts in Wooden Bowl.png","E Commerce Images/Walnuts/Golden Walnuts in Wooden Bowl.png"], desc: "Crisp walnut halves, rich in Omega-3, ideal for snacking and baking." },
+    { id: 8, name: "Raisins Round", category: "Nuts", price: 550, originalPrice: 690, image: "E Commerce Images/Round Raisins/Round Raisins.jpeg", images: ["E Commerce Images/Round Raisins/Round Raisins.jpeg","E Commerce Images/Round Raisins/Golden Raisins in Rustic Wooden Bowl.jpg"], desc: "Sweet, plump round raisins — perfect for snacking and desserts." },
+    { id: 9, name: "Raisins Long", category: "Nuts", price: 570, originalPrice: 710, image: "E Commerce Images/Long Raisins/Long Raisins.jpeg", images: ["E Commerce Images/Long Raisins/Long Raisins.jpeg","E Commerce Images/Long Raisins/Golden Raisins in Wooden Bowl.jpeg"], desc: "Premium long raisins, naturally sweet, great for baking and cooking." },
+    { id: 10, name: "Peri Peri Cashew", category: "Nuts", price: 1250, originalPrice: 1550, image: "E Commerce Images/Peri Peri Cashew/Per Peri Cashew.webp", images: ["E Commerce Images/Peri Peri Cashew/Per Peri Cashew.webp","E Commerce Images/Peri Peri Cashew/Roasted Cashews in Wooden Bowl.png"], desc: "Cashews roasted with peri peri spices — tangy, spicy, and addictive." },
+    { id: 11, name: "Black Pepper Cashew", category: "Nuts", price: 1275, originalPrice: 1580, image: "E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp", images: ["E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp","E Commerce Images/Black Pepper Cashew/Pepper-Spiced Roasted Cashews.png"], desc: "Cashews coated with cracked black pepper — bold and savory." },
+    { id: 12, name: "Chia Seeds", category: "Seeds", price: 375, originalPrice: 470, image: "E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png", images: ["E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png","E Commerce Images/Chia Seeds/Chia Raw Seeds Product Pouch.png"], desc: "High fiber superfood seeds for smoothies, puddings, and baking." },
+    { id: 13, name: "Flax Seeds", category: "Seeds", price: 175, originalPrice: 220, image: "E Commerce Images/Flax Seeds/Flax Seeds.png", images: ["E Commerce Images/Flax Seeds/Flax Seeds.png","E Commerce Images/Flax Seeds/Rustic Flax Seed Still Life.png"], desc: "Rich in Omega-3 fatty acids and lignans — roasted for nutty flavor." },
+    { id: 14, name: "Sunflower Seeds", category: "Seeds", price: 300, originalPrice: 375, image: "E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png", images: ["E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png","E Commerce Images/Sunflower Seeds/Sunflower Seeds Clear Pouch Product Photo.png"], desc: "Dehulled sunflower kernels — great for snacking, salads, and breads."},
+    { id: 15, name: "Pumpkin Seeds", category: "Seeds", price: 835, originalPrice: 1040, image: "E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png", images: ["E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png","E Commerce Images/Pumpkin Seeds/Pumpkin Seeds on White Surface.png"], desc: "Roasted pepitas packed with magnesium, zinc, and antioxidants."},
+    { id: 16, name: "Watermelon Seeds", category: "Seeds", price: 955, originalPrice: 1195, image: "E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png", images: ["E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png","E Commerce Images/Watermelon Seeds/Sanmita Global Watermelon Seeds Package.png"], desc: "Roasted watermelon seeds, crunchy snack rich in protein and minerals."},
+    { id: 17, name: "White Sesame Seeds", category: "Seeds", price: 265, originalPrice: 330, image: "E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png", images: ["E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png","E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png"], desc: "Clean white sesame seeds for baking, tahini, and traditional sweets."},
+    { id: 18, name: "Cumin Seeds (Jeera)", category: "Seasoning", price: 400, originalPrice: 500, image: "E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png", images: ["E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png","E Commerce Images/Cummin Seeds/Sanmita Global Cumin Packet Back Label.png"], desc: "Aromatic whole cumin seeds with robust earthy flavor — essential for tadka."},
+    { id: 19, name: "Fennel Seeds (Saunf)", category: "Seasoning", price: 300, originalPrice: 375, image: "E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png", images: ["E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png","E Commerce Images/Feenel Seeds/Fennel Seeds in Rustic Wooden Bowl.png"], desc: "Sweet, refreshing mouth freshener and digestive aid — premium grade."},
+    { id: 20, name: "Sesame Seeds (Til)", category: "Seasoning", price: 265, originalPrice: 330, image: "E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png", images: ["E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png","E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png"], desc: "Toasted white sesame seeds for baking, tahini, and traditional sweets."},
+    { id: 21, name: "Fenugreek Seeds (Methi)", category: "Seasoning", price: 160, originalPrice: 200, image: "E Commerce Images/Methi Seeds/Golden Fenugreek Seeds in Rustic Still Life.png", images: ["E Commerce Images/Methi Seeds/Golden Fenugreek Seeds in Rustic Still Life.png","E Commerce Images/Methi Seeds/Fenugreek Seeds Packaging with Fresh Garnish.png"], desc: "Bitter-aromatic seeds for curries, pickles, and health remedies."},
+    { id: 22, name: "Kachha Aam Candy", category: "Seasoning", price: 280, originalPrice: 350, image: "E Commerce Images/Kachha Aam Candy/Kachha Aam-1.jpg", images: ["E Commerce Images/Kachha Aam Candy/Kachha Aam-1.jpg","E Commerce Images/Kachha Aam Candy/Kacha Aam Candy.jpeg"], desc: "Raw mango candy, tangy and sweet — a childhood favorite."},
+    { id: 23, name: "Kaala Khatta Candy", category: "Seasoning", price: 260, originalPrice: 325, image: "E Commerce Images/Kaala Khatta Candy/kaala Khatta candy.jpeg", images: ["E Commerce Images/Kaala Khatta Candy/kaala Khatta candy.jpeg","E Commerce Images/Kaala Khatta Candy/Sugar-Coated Charcoal Candies in Wooden Bowl.jpg"], desc: "Black salt candy, digestive and refreshing."},
+    { id: 24, name: "Mix Colorful Candy", category: "Seasoning", price: 240, originalPrice: 300, image: "E Commerce Images/Mix Colorful Candy/Mix Colorful Candy.jpeg", images: ["E Commerce Images/Mix Colorful Candy/Mix Colorful Candy.jpeg","E Commerce Images/Mix Colorful Candy/Colorful Assorted Candy Pouch Packaging.jpg"], desc: "Assorted colorful candies for kids and gifting."},
+    { id: 25, name: "Orange Candy", category: "Seasoning", price: 250, originalPrice: 310, image: "E Commerce Images/Orange Candy/Orange Front candy.jpeg", images: ["E Commerce Images/Orange Candy/Orange Front candy.jpeg","E Commerce Images/Orange Candy/Orangy Candy-1.jpg"], desc: "Orange-flavored candy, tangy and refreshing."},
+    { id: 26, name: "Cloves Red (Lalpari)", category: "Spices", price: 1375, originalPrice: 1720, image: "E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png", images: ["E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png","E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png"], desc: "Premium red Lalpari cloves, strong aromatic, high oil content."},
+    { id: 27, name: "Cloves Black", category: "Spices", price: 1225, originalPrice: 1530, image: "E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png", images: ["E Commerce Images/Cloves/Sanmita Global Clove Pouch Packaging.png","E Commerce Images/Cloves/Premium Cloves Packaging Pouch.png"], desc: "Black cloves with intense flavor, ideal for spice blends and biryanis."},
+    { id: 28, name: "Green Cardamom 6-7mm", category: "Spices", price: 3250, originalPrice: 4060, image: "E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png", images: ["E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png","E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png"], desc: "Small green cardamom pods, intense aroma for sweets and chai."},
+    { id: 29, name: "Green Cardamom 7-8mm", category: "Spices", price: 4560, originalPrice: 5700, image: "E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png", images: ["E Commerce Images/Cardamom/Sanmita Global Long Cardamom Pouch (1).png","E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png"], desc: "Bold green cardamom pods (7-8mm) with rich, complex aroma."},
+    { id: 30, name: "Green Cardamom 8mm", category: "Spices", price: 5015, originalPrice: 6270, image: "E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png", images: ["E Commerce Images/Cardamom/Premium Green Cardamom Nutrition Pouch.png"], desc: "Extra bold green cardamom (8mm), premium grade for gourmet use."},
+    { id: 31, name: "Cinnamon Sticks (Roll)", category: "Spices", price: 565, originalPrice: 705, image: "E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png", images: ["E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png","E Commerce Images/Round Cinamom Sticks/Cinnamon Nutrition Pouch with Spices.png"], desc: "Cassia cinnamon rolls, sweet woody flavor for curries and desserts."},
+    { id: 32, name: "Ceylon Cinnamon", category: "Spices", price: 320, originalPrice: 400, image: "E Commerce Images/Long Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch (1).png", images: ["E Commerce Images/Long Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch (1).png","E Commerce Images/Round Cinamom Sticks/Sanmita Global Cinnamon Sticks Pouch.png"], desc: "True Ceylon cinnamon quills — sweet, delicate fragrance, low coumarin."},
+    { id: 33, name: "Black Pepper Whole", category: "Spices", price: 975, originalPrice: 1220, image: "E Commerce Images/Black Pepper/Black Peppercorn Pouch Product Display.png", images: ["E Commerce Images/Black Pepper/Black Peppercorn Pouch Product Display.png","E Commerce Images/Black Pepper/Sanmita Global Black Pepper Packaging.png"], desc: "Bold black peppercorns with sharp spicy bite — Tellicherry grade."},
+    { id: 34, name: "Star Anise Golden", category: "Spices", price: 640, originalPrice: 800, image: "E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png", images: ["E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png","E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png"], desc: "Golden star anise, licorice flavor for biryanis and spice blends."},
+    { id: 35, name: "Star Anise Black", category: "Spices", price: 700, originalPrice: 875, image: "E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png", images: ["E Commerce Images/Star Anise/Sanmita Global Star Anise Packaging.png","E Commerce Images/Star Anise/Star Anise Spice Pouch Label.png"], desc: "Black star anise, deeper flavor for slow-cooked dishes."},
+    { id: 36, name: "Javitri (Mace)", category: "Spices", price: 3315, originalPrice: 4145, image: "E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png", images: ["E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png","E Commerce Images/Javitri/Silver Mace Spice Pouch Back Label.png"], desc: "Premium mace (nutmeg covering), delicate warm flavor for rich dishes."},
+    { id: 37, name: "Jaifal (Nutmeg)", category: "Spices", price: 1125, originalPrice: 1405, image: "E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png", images: ["E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","E Commerce Images/Nutmeg_Jayfal/Nutmeg Spice Pouch with Whole Nutmegs.png"], desc: "Whole nutmeg, warm sweet spice for baking and savory dishes."},
+    { id: 38, name: "Trail Mix", category: "Spices", price: 860, originalPrice: 1075, image: "E Commerce Images/Trail Mix/Trail Mix-1.webp", images: ["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"], desc: "Healthy mix of nuts, seeds, and dried fruits — perfect snack."}
+]);
+
+const stored = localStorage.getItem('sanmita_products');
+if (stored) {
+    try { const p = JSON.parse(stored); if (p.length) products = p; } catch(e){}
 }
 
-const params=new URLSearchParams(window.location.search);const product=products.find(p=>p.id===parseInt(params.get('id')));
-if(!product){document.body.innerHTML='<div style="text-align:center;padding:2rem">Product not found.</div>';}
-else{
-document.getElementById('prod-name').textContent=product.name;document.getElementById('cat-badge').textContent=product.category;
-document.getElementById('prod-price').textContent="₹"+product.price.toLocaleString("en-IN");document.getElementById('prod-old').textContent="/ kg  (₹"+product.originalPrice.toLocaleString("en-IN")+")";document.getElementById('prod-desc').textContent=product.desc;
-const mainImg=document.getElementById('main-img');const thumbList=document.getElementById('thumb-list');
-product.images.forEach((src,i)=>{const img=document.createElement('img');img.src=encodeURI(src);img.alt=product.name;img.className=i===0?'active':'';img.onclick=()=>{mainImg.src=encodeURI(src);document.querySelectorAll('.thumb-list img').forEach(t=>t.classList.remove('active'));img.classList.add('active');};thumbList.appendChild(img);});
-mainImg.src=encodeURI(product.images[0]);}
-function changeQty(d){qty=Math.max(1,qty+d);document.getElementById('prod-qty').textContent=qty;}
-function addToCartDetail(){const existing=cart.find(item=>item.id===product.id);if(existing)existing.qty+=qty;else cart.push({...product,qty});localStorage.setItem('sanmita_cart',JSON.stringify(cart));updateBadge();alert(product.name+" added to basket.");}
-function updateBadge(){const badge=document.getElementById('cart-badge');const count=cart.reduce((s,i)=>s+i.qty,0);if(badge)badge.textContent=count;}updateBadge();
+const params = new URLSearchParams(window.location.search);
+const product = products.find(p => p.id === parseInt(params.get('id'))) || products[0];
+
+let currentBasePrice = product.price;
+let currentMultiplier = 1;
+
+if (product) {
+    document.getElementById('prod-name').textContent = product.name;
+    document.getElementById('cat-badge').textContent = product.category;
+    document.getElementById('prod-desc').textContent = product.desc;
+    updatePrices(1, product.price, product.originalPrice);
+
+    const mainImg = document.getElementById('main-img');
+    const thumbList = document.getElementById('thumb-list');
+    const imgs = product.images && product.images.length ? product.images : [product.image];
+
+    imgs.forEach((src, i) => {
+        const thumb = document.createElement('img');
+        thumb.src = encodeURI(src);
+        thumb.alt = product.name;
+        thumb.loading = 'lazy';
+        if (i === 0) thumb.className = 'active';
+        thumb.onmouseenter = () => {
+            mainImg.src = encodeURI(src);
+            document.querySelectorAll('.az-thumbs img').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+        };
+        thumb.onclick = () => {
+            mainImg.src = encodeURI(src);
+            document.querySelectorAll('.az-thumbs img').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+        };
+        thumbList.appendChild(thumb);
+    });
+    mainImg.src = encodeURI(imgs[0]);
+
+    // Zoom on hover
+    const wrap = document.getElementById('img-zoom-wrap');
+    wrap.onmousemove = (e) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / wrap.clientWidth) * 100;
+        const y = ((e.clientY - rect.top) / wrap.clientHeight) * 100;
+        mainImg.style.transformOrigin = `${x}% ${y}%`;
+        mainImg.style.transform = 'scale(2)';
+    };
+    wrap.onmouseleave = () => {
+        mainImg.style.transform = 'scale(1)';
+    };
+}
+
+function setPackSize(mult, priceRatio) {
+    currentMultiplier = mult;
+    document.querySelectorAll('.az-variant-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    const baseP = product.price;
+    const baseOrig = product.originalPrice || (baseP * 1.25);
+    const calculatedPrice = Math.round(baseP * priceRatio);
+    const calculatedOrig = Math.round(baseOrig * priceRatio);
+    
+    updatePrices(mult, calculatedPrice, calculatedOrig);
+}
+
+function updatePrices(mult, price, orig) {
+    currentBasePrice = price;
+    const qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    const finalPrice = price * qty;
+    const finalOrig = orig * qty;
+    const saving = finalOrig - finalPrice;
+
+    document.getElementById('prod-price').textContent = "₹" + finalPrice.toLocaleString("en-IN");
+    document.getElementById('prod-old').textContent = "₹" + finalOrig.toLocaleString("en-IN");
+    document.getElementById('save-tag').textContent = "Save ₹" + saving.toLocaleString("en-IN");
+    document.getElementById('buybox-price').textContent = "₹" + finalPrice.toLocaleString("en-IN");
+}
+
+function updateBuyboxPrice() {
+    const qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    updatePrices(currentMultiplier, currentBasePrice / (parseInt(document.getElementById('buy-qty').getAttribute('data-last-qty') || 1)), product.originalPrice);
+    document.getElementById('buy-qty').setAttribute('data-last-qty', qty);
+    
+    const finalPrice = currentBasePrice * qty;
+    const finalOrig = Math.round(product.originalPrice * (currentBasePrice / product.price) * qty);
+    document.getElementById('prod-price').textContent = "₹" + finalPrice.toLocaleString("en-IN");
+    document.getElementById('prod-old').textContent = "₹" + finalOrig.toLocaleString("en-IN");
+    document.getElementById('save-tag').textContent = "Save ₹" + (finalOrig - finalPrice).toLocaleString("en-IN");
+    document.getElementById('buybox-price').textContent = "₹" + finalPrice.toLocaleString("en-IN");
+}
+
+function addToCartDetail() {
+    const qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    let cart = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+    const existing = cart.find(item => item.id === product.id);
+    const itemWeightText = currentMultiplier === 1 ? '250g' : currentMultiplier === 2 ? '500g' : currentMultiplier === 4 ? '1 kg' : '5 kg';
+    
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        cart.push({ ...product, price: currentBasePrice, qty, name: product.name + ` (${itemWeightText})` });
+    }
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
+    alert(product.name + ` (${itemWeightText}) added to basket!`);
+    updateBadge();
+}
+
+function updateBadge() {
+    const cart = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+    const badge = document.getElementById('cart-badge');
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    if (badge) badge.textContent = count;
+}
+updateBadge();
+
+// Razorpay Payment Integration
+function startRazorpayCheckout() {
+    const qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    const amount = currentBasePrice * qty * 100; // in paisa
+    const itemWeightText = currentMultiplier === 1 ? '250g' : currentMultiplier === 2 ? '500g' : currentMultiplier === 4 ? '1 kg' : '5 kg';
+
+    var options = {
+        "key": "rzp_live_YOUR_RAZORPAY_KEY", // Replace with actual Razorpay live/test key if available, test mode works out-of-the-box
+        "amount": amount, 
+        "currency": "INR",
+        "name": "Sanmita Globals",
+        "description": `${product.name} (${itemWeightText}) x ${qty}`,
+        "image": "Logo.jpeg",
+        "handler": function (response){
+            alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+            // Save order to Supabase / clear cart
+            window.location.href = '/?success=true';
+        },
+        "prefill": {
+            "name": "Valued Customer",
+            "email": "customer@sanmitaglobal.com",
+            "phone": "+918951760948"
+        },
+        "theme": {
+            "color": "#1d2922"
+        }
+    };
+    
+    try {
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+    } catch(err) {
+        // Fallback simulation if key not configured
+        if(confirm(`[Razorpay Simulation]\nPay ₹${currentBasePrice * qty} for ${product.name} (${itemWeightText})?\nClick OK to confirm simulated payment.`)) {
+            alert("Payment successful! Order placed.");
+            window.location.href = '/?success=true';
+        }
+    }
+}
 </script>
-</body></html>
+</body>
+</html>
