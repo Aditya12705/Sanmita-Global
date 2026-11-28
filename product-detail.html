@@ -84,6 +84,16 @@ const products=[
 {"id":38,"name":"Trail Mix","category":"Spices","price":860,"originalPrice":1075,"image":"E Commerce Images/Trail Mix/Trail Mix-1.webp","images":["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"],"desc":"Healthy mix of nuts, seeds, and dried fruits — perfect snack."}];
 
 let cart=JSON.parse(localStorage.getItem('sanmita_cart')||'[]');let qty=1;
+const storedProducts = localStorage.getItem('sanmita_products');
+if (storedProducts) {
+    try {
+        const parsed = JSON.parse(storedProducts);
+        if (parsed && parsed.length > 0) {
+            products = parsed;
+        }
+    } catch(e) {}
+}
+
 const params=new URLSearchParams(window.location.search);const product=products.find(p=>p.id===parseInt(params.get('id')));
 if(!product){document.body.innerHTML='<div style="text-align:center;padding:2rem">Product not found.</div>';}
 else{
