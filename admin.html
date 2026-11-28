@@ -22,13 +22,13 @@
     .admin-layout { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
     .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: #fff; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid rgba(29, 41, 34, 0.06); }
     .admin-header h1 { font-family: 'Fraunces', serif; font-size: 1.5rem; margin: 0; color: #1d2922; }
-    .btn { padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; border: none; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn { padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; border: none; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: opacity 0.2s; }
     .btn-dark { background: #1d2922; color: #fff; }
     .btn-outline { background: #fff; border: 1px solid #d1ccc0; color: #1d2922; }
     .btn-danger { background: #dc2626; color: #fff; }
-    .btn:hover { opacity: 0.9; }
+    .btn:hover { opacity: 0.85; }
 
-    .admin-grid { display: grid; grid-template-columns: 400px 1fr; gap: 2rem; }
+    .admin-grid { display: grid; grid-template-columns: 450px 1fr; gap: 2rem; }
     @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
     
     .panel { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid rgba(29, 41, 34, 0.06); }
@@ -41,13 +41,13 @@
     .field textarea { resize: vertical; min-height: 90px; }
 
     .img-list { list-style: none; padding: 0; margin: 0 0 1rem 0; }
-    .img-item { display: flex; align-items: center; gap: 0.75rem; background: #faf9f5; border: 1px solid #d1ccc0; border-radius: 8px; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+    .img-item { display: flex; align-items: center; gap: 0.5rem; background: #faf9f5; border: 1px solid #d1ccc0; border-radius: 8px; padding: 0.5rem; margin-bottom: 0.5rem; }
     .img-item.main { border-color: #1d2922; background: #f0f4f1; }
-    .img-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
-    .img-item input[type="file"] { flex: 1; font-size: 0.85rem; }
-    .btn-main { font-size: 0.75rem; padding: 0.3rem 0.6rem; background: #e2ded4; border: none; border-radius: 4px; cursor: pointer; color: #333; }
+    .img-item img { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; flex-shrink: 0; }
+    .img-item input[type="file"] { font-size: 0.8rem; flex: 1; }
+    .btn-action { font-size: 0.75rem; padding: 0.3rem 0.5rem; background: #e2ded4; border: none; border-radius: 4px; cursor: pointer; color: #333; white-space: nowrap; }
     .img-item.main .btn-main { background: #1d2922; color: #fff; }
-    .btn-del { background: transparent; border: none; color: #c53030; cursor: pointer; font-size: 1.1rem; padding: 0.2rem 0.5rem; }
+    .btn-del { background: transparent; border: none; color: #c53030; cursor: pointer; font-size: 1.1rem; padding: 0.2rem 0.4rem; }
 
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
@@ -118,9 +118,9 @@
                     <textarea id="p-desc" required placeholder="Product details..."></textarea>
                 </div>
                 <div class="field">
-                    <label>Images (First image is main)</label>
-                    <ul class="img-list" id="img-container"></ul>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="addImageField()">+ Add Image URL / File</button>
+                    <label>Images (First is main. Use Up/Down to reorder)</label>
+                    <div id="img-container"></div>
+                    <button type="button" class="btn btn-outline btn-sm" style="margin-top:0.5rem;" onclick="addImageField()">+ Add Image</button>
                 </div>
                 <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
                     <button type="submit" class="btn btn-dark" style="flex:1;">Save Product</button>
@@ -150,6 +150,8 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 let products = [
     { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
@@ -165,9 +167,9 @@ let products = [
     { id: 11, name: "Black Pepper Cashew", category: "Nuts", price: 1275, originalPrice: 1580, image: "E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp", images: ["E Commerce Images/Black Pepper Cashew/Black Pepper Cashew.webp","E Commerce Images/Black Pepper Cashew/Pepper-Spiced Roasted Cashews.png"], desc: "Cashews coated with cracked black pepper — bold and savory." },
     { id: 12, name: "Chia Seeds", category: "Seeds", price: 375, originalPrice: 470, image: "E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png", images: ["E Commerce Images/Chia Seeds/Chia Seeds Pouch Product Display.png","E Commerce Images/Chia Seeds/Chia Raw Seeds Product Pouch.png"], desc: "High fiber superfood seeds for smoothies, puddings, and baking." },
     { id: 13, name: "Flax Seeds", category: "Seeds", price: 175, originalPrice: 220, image: "E Commerce Images/Flax Seeds/Flax Seeds.png", images: ["E Commerce Images/Flax Seeds/Flax Seeds.png","E Commerce Images/Flax Seeds/Rustic Flax Seed Still Life.png"], desc: "Rich in Omega-3 fatty acids and lignans — roasted for nutty flavor." },
-    { id: 14, name: "Sunflower Seeds", category: "Seeds", price: 300, originalPrice: 375, image: "E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png", images: ["E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png","E Commerce Images/Sunflower Seeds/Sunflower Seeds Clear Pouch Product Photo.png"], desc: "Dehulled sunflower kernels — great for snacking, salads, and breads." },
-    { id: 15, name: "Pumpkin Seeds", category: "Seeds", price: 835, originalPrice: 1040, image: "E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png", images: ["E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png","E Commerce Images/Pumpkin Seeds/Pumpkin Seeds on White Surface.png"], desc: "Roasted pepitas packed with magnesium, zinc, and antioxidants." },
-    { id: 16, name: "Watermelon Seeds", category: "Seeds", price: 955, originalPrice: 1195, image: "E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png", images: ["E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png","E Commerce Images/Watermelon Seeds/Sanmita Global Watermelon Seeds Package.png"], desc: "Roasted watermelon seeds, crunchy snack rich in protein and minerals." },
+    { id: 14, name: "Sunflower Seeds", category: "Seeds", price: 300, originalPrice: 375, image: "E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png", images: ["E Commerce Images/Sunflower Seeds/Sunflower Seeds in a Rustic Bowl.png","E Commerce Images/Sunflower Seeds/Sunflower Seeds Clear Pouch Product Photo.png"], desc: "Dehulled sunflower kernels — great for snacking, salads, and breads."},
+    { id: 15, name: "Pumpkin Seeds", category: "Seeds", price: 835, originalPrice: 1040, image: "E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png", images: ["E Commerce Images/Pumpkin Seeds/Rustic Bowl of Green Pepitas.png","E Commerce Images/Pumpkin Seeds/Pumpkin Seeds on White Surface.png"], desc: "Roasted pepitas packed with magnesium, zinc, and antioxidants."},
+    { id: 16, name: "Watermelon Seeds", category: "Seeds", price: 955, originalPrice: 1195, image: "E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png", images: ["E Commerce Images/Watermelon Seeds/Watermelon Seed Pouch Product Display.png","E Commerce Images/Watermelon Seeds/Sanmita Global Watermelon Seeds Package.png"], desc: "Roasted watermelon seeds, crunchy snack rich in protein and minerals."},
     { id: 17, name: "White Sesame Seeds", category: "Seeds", price: 265, originalPrice: 330, image: "E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png", images: ["E Commerce Images/White Sesame Seeds/Sanmita Global White Sesame Seeds.png","E Commerce Images/White Sesame Seeds/Sesame Seeds Pouch with Natural Garnish.png"], desc: "Clean white sesame seeds for baking, tahini, and traditional sweets."},
     { id: 18, name: "Cumin Seeds (Jeera)", category: "Seasoning", price: 400, originalPrice: 500, image: "E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png", images: ["E Commerce Images/Cummin Seeds/Premium Cumin Jeera Packaging Display.png","E Commerce Images/Cummin Seeds/Sanmita Global Cumin Packet Back Label.png"], desc: "Aromatic whole cumin seeds with robust earthy flavor — essential for tadka."},
     { id: 19, name: "Fennel Seeds (Saunf)", category: "Seasoning", price: 300, originalPrice: 375, image: "E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png", images: ["E Commerce Images/Feenel Seeds/Fennel Seeds Packaging with Nutrition Label.png","E Commerce Images/Feenel Seeds/Fennel Seeds in Rustic Wooden Bowl.png"], desc: "Sweet, refreshing mouth freshener and digestive aid — premium grade."},
@@ -191,6 +193,15 @@ let products = [
     { id: 37, name: "Jaifal (Nutmeg)", category: "Spices", price: 1125, originalPrice: 1405, image: "E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png", images: ["E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","E Commerce Images/Nutmeg_Jayfal/Nutmeg Spice Pouch with Whole Nutmegs.png"], desc: "Whole nutmeg, warm sweet spice for baking and savory dishes."},
     { id: 38, name: "Trail Mix", category: "Spices", price: 860, originalPrice: 1075, image: "E Commerce Images/Trail Mix/Trail Mix-1.webp", images: ["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"], desc: "Healthy mix of nuts, seeds, and dried fruits — perfect snack."}
 ];
+
+let supabaseReady = false;
+async function initSupabaseClient() {
+    if (typeof window.supabase !== 'undefined' && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        window.supabaseAdmin = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseReady = true;
+    }
+}
+setTimeout(initSupabaseClient, 500);
 
 function handleLogin(e) {
     e.preventDefault();
@@ -225,7 +236,7 @@ function renderProducts() {
     products.forEach((p) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><img src="${encodeURI(p.image)}" alt=""></td>
+            <td><img src="${encodeURI(p.image || p.images?[0] || '')}" alt=""></td>
             <td><strong>${p.name}</strong></td>
             <td>${p.category}</td>
             <td>₹${p.price}</td>
@@ -242,26 +253,87 @@ function addImageField(url = '') {
     const container = document.getElementById('img-container');
     const div = document.createElement('div');
     div.className = 'img-item';
+    if(container.children.length === 0) div.classList.add('main');
+    
     div.innerHTML = `
-        <input type="text" placeholder="Image path or URL" value="${url}" style="flex:1;border:none;background:transparent;padding:0.3rem;" oninput="updateImagesArray()">
-        <button type="button" class="btn-main" onclick="makeMain(this)">Make Main</button>
-        <button type="button" class="btn-del" onclick="this.parentElement.remove(); updateImagesArray();">×</button>
+        <img src="${encodeURI(url || 'Logo.jpeg')}" class="preview-thumb" style="width:36px;height:36px;object-fit:cover;border-radius:4px;">
+        <input type="file" accept="image/*" onchange="handleFileSelect(event, this)">
+        <input type="hidden" class="img-url-val" value="${url}">
+        <button type="button" class="btn-action ${container.children.length === 0 ? 'btn-dark main-btn' : ''}" onclick="makeMain(this)">${container.children.length === 0 ? 'Main Image' : 'Make Main'}</button>
+        <button type="button" class="btn-action" onclick="moveImg(this, -1)">▲</button>
+        <button type="button" class="btn-action" onclick="moveImg(this, 1)">▼</button>
+        <button type="button" class="btn-del" onclick="this.parentElement.remove(); updateMainLabel();">×</button>
     `;
     container.appendChild(div);
 }
 
-function makeMain(btn) {
-    const item = btn.parentElement;
-    const container = document.getElementById('img-container');
-    container.prepend(item);
-    container.querySelectorAll('.img-item').forEach((el, idx) => {
-        el.classList.toggle('main', idx === 0);
-        el.querySelector('.btn-main').textContent = idx === 0 ? 'Main Image' : 'Make Main';
-    });
+async function handleFileSelect(e, fileInput) {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const item = fileInput.closest('.img-item');
+    const thumb = item.querySelector('.preview-thumb');
+    const hiddenVal = item.querySelector('.img-url-val');
+
+    // Local preview immediately
+    const localUrl = URL.createObjectURL(file);
+    thumb.src = localUrl;
+
+    if (supabaseReady && window.supabaseAdmin) {
+        try {
+            showToast('Uploading to Supabase...');
+            const fileName = `product_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+            const { data, error } = await window.supabaseAdmin.storage
+                .from('products')
+                .upload(fileName, file);
+
+            if (error) throw error;
+
+            const { data: { publicUrl } } = window.supabaseAdmin.storage
+                .from('products')
+                .getPublicUrl(fileName);
+
+            hiddenVal.value = publicUrl;
+            showToast('Uploaded to Supabase successfully!');
+        } catch (err) {
+            console.error('Supabase upload error:', err);
+            // fallback to local path string if bucket doesn't exist
+            hiddenVal.value = `E Commerce Images/${file.name}`;
+            showToast('Stored locally/reference created.');
+        }
+    } else {
+        hiddenVal.value = `E Commerce Images/${file.name}`;
+        showToast('Image attached locally.');
+    }
 }
 
-function updateImagesArray() {
-    // sync visual order
+function makeMain(btn) {
+    const item = btn.closest('.img-item');
+    const container = document.getElementById('img-container');
+    container.prepend(item);
+    updateMainLabel();
+}
+
+function moveImg(btn, direction) {
+    const item = btn.closest('.img-item');
+    if (direction === -1 && item.previousElementSibling) {
+        item.parentNode.insertBefore(item, item.previousElementSibling);
+    } else if (direction === 1 && item.nextElementSibling) {
+        item.parentNode.insertBefore(item.nextElementSibling, item);
+    }
+    updateMainLabel();
+}
+
+function updateMainLabel() {
+    const container = document.getElementById('img-container');
+    const items = container.querySelectorAll('.img-item');
+    items.forEach((el, idx) => {
+        el.classList.toggle('main', idx === 0);
+        const btn = el.querySelector('.btn-action');
+        if(btn) {
+            btn.textContent = idx === 0 ? 'Main Image' : 'Make Main';
+            if(idx === 0) btn.classList.add('btn-dark'); else btn.classList.remove('btn-dark');
+        }
+    });
 }
 
 function saveProduct(e) {
@@ -273,12 +345,12 @@ function saveProduct(e) {
     const originalPrice = Number(document.getElementById('p-orig').value) || null;
     const desc = document.getElementById('p-desc').value;
 
-    const imgInputs = document.querySelectorAll('#img-container input');
-    const images = Array.from(imgInputs).map(i => i.value.trim()).filter(Boolean);
+    const hiddenVals = document.querySelectorAll('#img-container .img-url-val');
+    const images = Array.from(hiddenVals).map(i => i.value.trim()).filter(Boolean);
     const image = images[0] || '';
 
     if (images.length === 0) {
-        alert('Please add at least one image path.');
+        alert('Please add at least one image.');
         return;
     }
 
@@ -311,11 +383,8 @@ function editProduct(id) {
 
     const container = document.getElementById('img-container');
     container.innerHTML = '';
-    p.images.forEach(img => addImageField(img));
-    if(container.children.length > 0) {
-        container.children[0].classList.add('main');
-        container.children[0].querySelector('.btn-main').textContent = 'Main Image';
-    }
+    const imgList = p.images && p.images.length > 0 ? p.images : [p.image];
+    imgList.forEach(img => addImageField(img));
 }
 
 function resetForm() {
@@ -334,7 +403,6 @@ function deleteProduct(id) {
     }
 }
 
-// Initial image field on load
 resetForm();
 </script>
 </body>
