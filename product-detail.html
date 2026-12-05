@@ -8,50 +8,96 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
-.az-container { max-width: 1240px; margin: 2rem auto 4rem; padding: 0 1.25rem; display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
-@media(max-width: 1024px) { .az-container { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .az-buybox { grid-column: 1 / -1; position: static; } }
-@media(max-width: 720px) { .az-container { grid-template-columns: 1fr; margin-top: 1rem; gap: 1.5rem; } .az-gallery { position: static; flex-direction: column-reverse; } .az-thumbs { flex-direction: row; max-height: none; overflow-x: auto; padding-bottom: 0.25rem; } .az-thumbs img { width: 56px; height: 56px; flex: 0 0 auto; } .az-buybox { padding: 1.25rem; } .az-features { grid-template-columns: 1fr; text-align: left; } .az-features div { display: flex; align-items: center; gap: 0.75rem; } }
-.az-gallery { display: flex; gap: 0.85rem; position: sticky; top: 1.5rem; height: fit-content; }
-.az-thumbs { display: flex; flex-direction: column; gap: 0.5rem; max-height: 480px; overflow-y: auto; }
-.az-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #d8d2c5; opacity: 0.7; transition: all 0.2s; background: #fff; }
-.az-thumbs img.active, .az-thumbs img:hover { opacity: 1; border-color: #1d2922; box-shadow: 0 0 0 2px rgba(29,41,34,0.1); }
-.az-main-img-wrap { flex: 1; position: relative; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid #e2ded4; aspect-ratio: 1; }
-.az-main-img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: crosshair; transition: transform 0.3s ease; }
-.az-details { min-width: 0; }
-.az-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; font-size: 0.82rem; color: #777; }
-.az-breadcrumb a { color: #1d2922; text-decoration: none; font-weight: 600; }
-.az-breadcrumb a:hover { text-decoration: underline; }
-.az-details h1 { font-family: 'Fraunces', serif; font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0 0 0.5rem; color: #1d2922; line-height: 1.15; }
-.az-price-box { border-top: 1px solid #e2ded4; border-bottom: 1px solid #e2ded4; padding: 1.1rem 0; margin: 1rem 0; }
-.az-price { font-size: clamp(1.8rem, 3vw, 2.2rem); font-weight: 700; color: #1d2922; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; }
-.az-price .mrp { font-size: 1.05rem; color: #888; text-decoration: line-through; font-weight: 400; }
-.az-price .save-badge { background: #e8f3ea; color: #166534; font-size: 0.8rem; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 700; }
-.az-tax { font-size: 0.85rem; color: #666; margin-top: 0.35rem; }
-.az-variants { margin: 1.5rem 0; }
-.az-variants label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.6rem; color: #333; }
-.az-variant-grid { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-.az-variant-btn { min-width: 82px; padding: 0.65rem 1.1rem; border: 1px solid #d1ccc0; background: #fff; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.92rem; color: #1d2922; transition: all 0.2s; }
-.az-variant-btn:hover { border-color: #1d2922; }
-.az-variant-btn.active { border-color: #1d2922; background: #eef4ef; box-shadow: 0 0 0 2px rgba(29,41,34,0.15); }
-.az-highlights { margin: 1.5rem 0; }
-.az-highlights h3 { font-size: 1rem; margin-bottom: 0.5rem; color: #1d2922; }
-.az-highlights ul { padding-left: 1.2rem; color: #444; line-height: 1.7; font-size: 0.95rem; }
-.az-buybox { background: #fff; border: 1px solid #d1ccc0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 4px 18px rgba(0,0,0,0.05); height: fit-content; position: sticky; top: 1.5rem; }
-.az-buybox .stock { color: #166534; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
-.az-buybox .stock::before { content: ''; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
-.az-pack-label { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
-.az-buybox .qty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-weight: 700; font-size: 0.9rem; }
-.az-buybox select { padding: 0.55rem 0.75rem; border-radius: 7px; border: 1px solid #ccc; background: #fff; }
-.az-buybox button { width: 100%; padding: 0.85rem; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; margin-bottom: 0.75rem; border: none; transition: background 0.2s; }
-.btn-cart { background: #fef08a; color: #713f12; border: 1px solid #fde047 !important; }
-.btn-cart:hover { background: #fde047; }
-.btn-buy { background: #f97316; color: #fff; }
-.btn-buy:hover { background: #ea580c; }
-.az-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2ded4; text-align: center; font-size: 0.85rem; color: #555; }
-.az-features div svg { width: 24px; height: 24px; margin-bottom: 0.3rem; fill: #1d2922; }
+.pdp-page { background: var(--cream); }
+.pdp-main { padding: 26px 0 88px; }
+.pdp-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.pdp-crumb a { color: var(--ink); text-decoration: none; }
+.pdp-crumb a:hover { color: var(--clay); }
+.pdp-crumb .current { color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.pdp-hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(32px, 5vw, 76px); align-items: start; }
+.pdp-gallery { position: sticky; top: 108px; min-width: 0; }
+.pdp-stage { position: relative; overflow: hidden; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 28px; background: var(--paper); box-shadow: 0 24px 60px rgba(29, 41, 34, 0.09); }
+.pdp-stage::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: inherit; pointer-events: none; }
+.pdp-stage img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s var(--ease); }
+.pdp-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.pdp-thumbs img { width: 76px; height: 76px; flex: 0 0 auto; object-fit: cover; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); opacity: 0.62; cursor: pointer; transition: opacity 0.2s, border-color 0.2s, transform 0.2s; }
+.pdp-thumbs img:hover, .pdp-thumbs img.active { opacity: 1; border-color: var(--ink); transform: translateY(-2px); }
+.pdp-gallery-note { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 11px; }
+.pdp-gallery-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.pdp-buy { min-width: 0; padding-top: 8px; }
+.pdp-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid rgba(29, 41, 34, 0.16); border-radius: 999px; background: rgba(255, 250, 242, 0.65); color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.pdp-title { margin: 16px 0 10px; color: var(--ink); font-family: "Fraunces", Georgia, serif; font-size: clamp(2.4rem, 4.5vw, 4.1rem); font-weight: 500; letter-spacing: -0.045em; line-height: 0.95; }
+.pdp-lede { max-width: 48ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.pdp-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 14px; margin-top: 26px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pdp-price { color: var(--ink); font-family: "Fraunces", Georgia, serif; font-size: clamp(2rem, 3vw, 2.7rem); font-weight: 600; letter-spacing: -0.03em; }
+.pdp-mrp { color: var(--muted); font-size: 16px; }
+.pdp-save { padding: 5px 10px; border-radius: 999px; background: rgba(22, 101, 52, 0.09); color: #166534; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.pdp-tax { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.pdp-block { margin-top: 26px; }
+.pdp-label { display: block; margin-bottom: 10px; color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.pdp-variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.pdp-variant { position: relative; padding: 14px 14px 13px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s; }
+.pdp-variant:hover { border-color: rgba(29, 41, 34, 0.42); transform: translateY(-1px); }
+.pdp-variant strong { display: block; font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1; }
+.pdp-variant small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; letter-spacing: 0.04em; }
+.pdp-variant.is-active { border-color: var(--ink); background: var(--ink); color: var(--cream); box-shadow: 0 12px 26px rgba(29, 41, 34, 0.16); }
+.pdp-variant.is-active small { color: rgba(247, 241, 230, 0.66); }
+.pdp-buy-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
+.pdp-qty { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+.pdp-qty button { width: 38px; height: 38px; border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; transition: background 0.2s; }
+.pdp-qty button:hover { background: rgba(29, 41, 34, 0.06); }
+.pdp-qty span { min-width: 34px; text-align: center; font-size: 13px; font-weight: 700; }
+.pdp-stock { display: inline-flex; align-items: center; gap: 7px; color: #166534; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.pdp-stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12); }
+.pdp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.pdp-btn { min-height: 54px; border: 1px solid transparent; border-radius: 999px; font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s; }
+.pdp-btn:hover { transform: translateY(-2px); }
+.pdp-btn--primary { background: var(--ink); color: var(--cream); box-shadow: 0 14px 30px rgba(29, 41, 34, 0.18); }
+.pdp-btn--primary:hover { background: #2a3a31; box-shadow: 0 18px 36px rgba(29, 41, 34, 0.24); }
+.pdp-btn--secondary { border-color: rgba(29, 41, 34, 0.28); background: transparent; color: var(--ink); }
+.pdp-btn--secondary:hover { border-color: var(--ink); background: var(--paper); }
+.pdp-trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.pdp-trust-item { min-width: 0; }
+.pdp-trust-item span { display: block; color: var(--amber); font-family: "Fraunces", Georgia, serif; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; }
+.pdp-trust-item strong { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; line-height: 1.3; }
+.pdp-trust-item small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.pdp-note { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(200, 149, 67, 0.1); color: #6f4c16; font-size: 11px; line-height: 1.55; }
+.pdp-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 64px; }
+.pdp-panel { padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+.pdp-panel h2 { margin: 0 0 14px; font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.pdp-panel p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.pdp-panel ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pdp-panel li { position: relative; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.pdp-panel li::before { content: ""; position: absolute; top: 7px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.pdp-detail-list { display: grid; gap: 12px; }
+.pdp-detail-list div { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.pdp-detail-list div:last-child { padding-bottom: 0; border-bottom: 0; }
+.pdp-detail-list span:first-child { color: var(--muted); }
+.pdp-detail-list span:last-child { color: var(--ink); font-weight: 600; text-align: right; }
+.pdp-related { margin-top: 64px; }
+.pdp-related-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.pdp-related-head h2 { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -0.04em; }
+.pdp-related-head p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.pdp-related-head a { color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.pdp-related-head a:hover { color: var(--clay); }
+.pdp-related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.pdp-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); color: var(--ink); text-decoration: none; transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+.pdp-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(29, 41, 34, 0.1); }
+.pdp-card-img { aspect-ratio: 1; overflow: hidden; background: #fff; }
+.pdp-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.pdp-card:hover .pdp-card-img img { transform: scale(1.04); }
+.pdp-card-body { display: flex; flex-direction: column; gap: 6px; padding: 15px 16px 17px; }
+.pdp-card-cat { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.pdp-card h3 { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.pdp-card-price { margin-top: 2px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.pdp-card-price small { color: var(--muted); font-size: 9px; font-weight: 500; }
+.pdp-mobile-bar { display: none; }
+@media (max-width: 1080px) { .pdp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 36px; } .pdp-related-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .pdp-hero { grid-template-columns: 1fr; gap: 40px; } .pdp-gallery { position: static; } .pdp-stage { max-height: 620px; } .pdp-info-grid { grid-template-columns: 1fr 1fr; } .pdp-related-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .pdp-main { padding: 18px 0 104px; } .pdp-crumb { margin-bottom: 16px; font-size: 10px; } .pdp-title { font-size: 2.6rem; } .pdp-stage { border-radius: 20px; } .pdp-thumbs img { width: 62px; height: 62px; border-radius: 12px; } .pdp-actions { grid-template-columns: 1fr; } .pdp-trust { grid-template-columns: 1fr; gap: 16px; } .pdp-trust-item { display: grid; grid-template-columns: 32px 1fr; column-gap: 8px; } .pdp-trust-item span { grid-row: span 2; } .pdp-trust-item strong { margin-top: 0; } .pdp-trust-item small { margin-top: 2px; } .pdp-info-grid { grid-template-columns: 1fr; margin-top: 44px; } .pdp-related { margin-top: 44px; } .pdp-related-head { align-items: flex-start; flex-direction: column; gap: 10px; } .pdp-related-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .pdp-card-body { padding: 12px; } .pdp-card h3 { font-size: 16px; } .pdp-mobile-bar { position: fixed; right: 12px; bottom: 12px; left: 12px; z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 18px; border: 1px solid rgba(29, 41, 34, 0.1); border-radius: 999px; background: rgba(255, 250, 242, 0.96); box-shadow: 0 16px 40px rgba(29, 41, 34, 0.2); backdrop-filter: blur(16px); } .pdp-mobile-price { display: flex; flex-direction: column; gap: 1px; } .pdp-mobile-price strong { font-family: "Fraunces", Georgia, serif; font-size: 18px; line-height: 1; } .pdp-mobile-price small { color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .pdp-mobile-bar button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; } }
 </style>
 </head>
-<body>
+<body class="pdp-page">
 <header class="site-header">
     <div class="container header-inner">
         <a href="/" class="brand">
@@ -61,11 +107,18 @@
                 <span class="brand-sub">Globals · Bengaluru</span>
             </span>
         </a>
-        <a href="/#products" class="cart-trigger" style="margin-left:auto;" title="Browse the pantry and open your basket">
-            <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
-            <span>Basket</span>
-            <span class="cart-count" id="cart-badge">0</span>
-        </a>
+        <nav class="main-nav" aria-label="Primary">
+            <a href="/#products">Pantry</a>
+            <a href="/#story">Our Story</a>
+            <a href="/#visit">Visit</a>
+        </nav>
+        <div class="header-actions">
+            <a href="/#products" class="cart-trigger" title="Browse the pantry and open your basket">
+                <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+                <span>Basket</span>
+                <span class="cart-count" id="cart-badge">0</span>
+            </a>
+        </div>
     </div>
 </header>
 
@@ -75,90 +128,112 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 </svg>
 
-<div class="az-container">
-    <!-- GALLERY -->
-    <div class="az-gallery">
-        <div class="az-thumbs" id="thumb-list"></div>
-        <div class="az-main-img-wrap" id="img-zoom-wrap">
-            <img id="main-img" class="az-main-img" src="" alt="" loading="eager">
-        </div>
-    </div>
-
-    <!-- DETAILS -->
-    <div class="az-details">
-        <nav class="az-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Home</a><span>/</span><span id="crumb-cat"></span><span>/</span><span id="crumb-name"></span>
+<main class="pdp-main">
+    <div class="container">
+        <nav class="pdp-crumb" aria-label="Breadcrumb">
+            <a href="/">Home</a><span>/</span><a href="/#products">Pantry</a><span>/</span><span id="crumb-cat">Category</span><span>/</span><span class="current" id="crumb-name">Product</span>
         </nav>
-        <span id="cat-badge" style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.08em;color:#666;display:block;margin-bottom:0.25rem;"></span>
-        <h1 id="prod-name"></h1>
-        <div class="az-price-box">
-            <div class="az-price">
-                <span id="prod-price">₹0</span>
-                <span class="mrp" id="prod-old">₹0</span>
-                <span class="save-badge" id="save-tag">Save ₹0</span>
-            </div>
-            <div class="az-tax" id="price-note">Inclusive of all taxes · Freshly packed in Bengaluru</div>
-        </div>
 
-        <div class="az-variants">
-            <label>Pack size</label>
-            <div class="az-variant-grid" id="variant-grid">
-                <button type="button" class="az-variant-btn" data-weight="250g" onclick="setPackSize(0.25, '250g', this)">250g</button>
-                <button type="button" class="az-variant-btn" data-weight="500g" onclick="setPackSize(0.5, '500g', this)">500g</button>
-                <button type="button" class="az-variant-btn active" data-weight="1kg" onclick="setPackSize(1, '1kg', this)">1kg</button>
+        <section class="pdp-hero" aria-labelledby="prod-name">
+            <div class="pdp-gallery">
+                <div class="pdp-stage" id="img-zoom-wrap">
+                    <img id="main-img" src="" alt="" loading="eager">
+                </div>
+                <div class="pdp-thumbs" id="thumb-list" aria-label="Product images"></div>
+                <div class="pdp-gallery-note">Hover to zoom · Actual product may vary slightly</div>
             </div>
-        </div>
 
-        <div class="az-highlights">
-            <h3>Product Highlights</h3>
-            <ul id="highlights-list">
-                <li>100% natural, sorted and graded in small runs in Bengaluru</li>
-                <li>Hygienic ziplock packaging to preserve crispness & aroma</li>
-                <li>Store pickup available at Simhadri Layout, Abbigere</li>
-            </ul>
-        </div>
+            <div class="pdp-buy">
+                <span class="pdp-eyebrow" id="cat-badge">Pantry</span>
+                <h1 class="pdp-title" id="prod-name">Loading…</h1>
+                <p class="pdp-lede" id="prod-desc-short"></p>
 
-        <div style="margin-top:1.5rem;">
-            <h3 style="font-size:1rem;margin-bottom:0.5rem;">Description</h3>
-            <p id="prod-desc" style="line-height:1.6;color:#444;"></p>
-        </div>
+                <div class="pdp-price-row">
+                    <strong class="pdp-price" id="prod-price">₹0</strong>
+                    <s class="pdp-mrp" id="prod-old">₹0</s>
+                    <span class="pdp-save" id="save-tag">Save ₹0</span>
+                </div>
+                <p class="pdp-tax" id="price-note">Inclusive of all taxes · Freshly packed in Bengaluru</p>
 
-        <div class="az-features">
-            <div>
-                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/><path d="M12 6v6l4 2"/></svg>
-                <div>Fresh Daily Batch</div>
+                <div class="pdp-block">
+                    <span class="pdp-label">Choose pack size</span>
+                    <div class="pdp-variants" id="variant-grid">
+                        <button type="button" class="pdp-variant" data-weight="250g" onclick="setPackSize(0.25, '250g', this)"><strong>250g</strong><small>Try a little</small></button>
+                        <button type="button" class="pdp-variant" data-weight="500g" onclick="setPackSize(0.5, '500g', this)"><strong>500g</strong><small>Everyday jar</small></button>
+                        <button type="button" class="pdp-variant is-active" data-weight="1kg" onclick="setPackSize(1, '1kg', this)"><strong>1kg</strong><small>Best value</small></button>
+                    </div>
+                </div>
+
+                <div class="pdp-buy-row">
+                    <div>
+                        <span class="pdp-label" style="margin-bottom:8px;">Quantity</span>
+                        <div class="pdp-qty">
+                            <button type="button" aria-label="Decrease quantity" onclick="changeQty(-1)">−</button>
+                            <span id="qty-value">1</span>
+                            <button type="button" aria-label="Increase quantity" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+                    <span class="pdp-stock">In stock</span>
+                </div>
+                <input type="hidden" id="buy-qty" value="1">
+
+                <div class="pdp-actions">
+                    <button class="pdp-btn pdp-btn--primary" onclick="addToCartDetail()">Add to basket</button>
+                    <button class="pdp-btn pdp-btn--secondary" onclick="startRazorpayCheckout()">Buy now</button>
+                </div>
+
+                <div class="pdp-trust">
+                    <div class="pdp-trust-item"><span>01</span><strong>Freshly packed</strong><small>Small batches in Bengaluru</small></div>
+                    <div class="pdp-trust-item"><span>02</span><strong>Pickup or delivery</strong><small>Free pickup at Abbigere</small></div>
+                    <div class="pdp-trust-item"><span>03</span><strong>Honest pricing</strong><small>No hidden charges</small></div>
+                </div>
+                <p class="pdp-note">Free store pickup at Simhadri Layout, Abbigere. Local delivery available across Bengaluru.</p>
             </div>
-            <div>
-                <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
-                <div>Store Pickup / Delivery</div>
+        </section>
+
+        <section class="pdp-info-grid" aria-label="Product details">
+            <article class="pdp-panel">
+                <h2>At a glance</h2>
+                <ul id="highlights-list">
+                    <li>100% natural, sorted and graded in small runs in Bengaluru</li>
+                    <li>Hygienic ziplock packaging to preserve crispness &amp; aroma</li>
+                    <li>Store pickup available at Simhadri Layout, Abbigere</li>
+                </ul>
+            </article>
+            <article class="pdp-panel">
+                <h2>The details</h2>
+                <p id="prod-desc"></p>
+            </article>
+            <article class="pdp-panel">
+                <h2>Pickup &amp; delivery</h2>
+                <div class="pdp-detail-list">
+                    <div><span>Pack sizes</span><span>250g · 500g · 1kg</span></div>
+                    <div><span>Storage</span><span>Cool, dry place</span></div>
+                    <div><span>Pickup</span><span>Simhadri Layout, Abbigere</span></div>
+                    <div><span>Support</span><span>+91 89517 60948</span></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="pdp-related" aria-labelledby="related-title">
+            <div class="pdp-related-head">
+                <div>
+                    <h2 id="related-title">You may also like</h2>
+                    <p>More from the Sanmita pantry.</p>
+                </div>
+                <a href="/#products">Shop all</a>
             </div>
-            <div>
-                <svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                <div>Honest Pricing</div>
-            </div>
-        </div>
+            <div class="pdp-related-grid" id="related-grid"></div>
+        </section>
     </div>
+</main>
 
-    <!-- BUYBOX -->
-    <div class="az-buybox">
-        <div id="buybox-price" style="font-size:1.9rem;font-weight:700;margin-bottom:0.25rem;" aria-live="polite">₹0</div>
-        <div class="az-pack-label" id="buybox-pack">1kg pack</div>
-        <div class="stock">In stock · Ready to dispatch from Bengaluru</div>
-        <div style="font-size:0.85rem;color:#555;margin-bottom:1rem;">Free store pickup at Abbigere, Bengaluru. Fast delivery available.</div>
-        <div class="qty-row">
-            <span>Quantity</span>
-            <select id="buy-qty" onchange="renderPrice()">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-            </select>
-        </div>
-        <button class="btn-cart" onclick="addToCartDetail()">Add to Basket</button>
-        <button class="btn-buy" onclick="startRazorpayCheckout()">Buy Now</button>
-        <div style="font-size:0.75rem;color:#888;text-align:center;margin-top:1rem;">Secure UPI, Cards & Netbanking via Razorpay</div>
+<div class="pdp-mobile-bar">
+    <div class="pdp-mobile-price">
+        <strong id="mobile-price">₹0</strong>
+        <small id="mobile-pack">1kg pack</small>
     </div>
+    <button type="button" onclick="addToCartDetail()">Add to basket</button>
 </div>
 
 <!-- Razorpay Checkout Script -->
@@ -272,10 +347,13 @@ function renderPrice() {
     const saving = Math.max(0, finalOriginal - finalPrice);
     const saveTag = document.getElementById('save-tag');
     const priceNote = document.getElementById('price-note');
+    const mobilePrice = document.getElementById('mobile-price');
+    const mobilePack = document.getElementById('mobile-pack');
 
     document.getElementById('prod-price').textContent = formatINR(finalPrice);
     document.getElementById('prod-old').textContent = formatINR(finalOriginal);
-    document.getElementById('buybox-price').textContent = formatINR(finalPrice);
+    if (mobilePrice) mobilePrice.textContent = formatINR(finalPrice);
+    if (mobilePack) mobilePack.textContent = `${currentWeight} pack`;
     if (saveTag) {
         saveTag.textContent = 'Save ' + formatINR(saving);
         saveTag.style.display = saving > 0 ? '' : 'none';
@@ -285,16 +363,24 @@ function renderPrice() {
     }
 }
 
+function changeQty(delta) {
+    const input = document.getElementById('buy-qty');
+    if (!input) return;
+    const next = Math.min(5, Math.max(1, (parseInt(input.value, 10) || 1) + delta));
+    input.value = String(next);
+    const label = document.getElementById('qty-value');
+    if (label) label.textContent = String(next);
+    renderPrice();
+}
+
 function setPackSize(multiplier, weight, button) {
     currentWeight = weight;
     currentUnitPrice = Math.round(Number(product.price) * multiplier);
     const baseOriginal = Number(product.originalPrice) > Number(product.price) ? Number(product.originalPrice) : Number(product.price) * 1.25;
     currentUnitOriginal = Math.round(baseOriginal * multiplier);
 
-    document.querySelectorAll('.az-variant-btn').forEach((item) => item.classList.remove('active'));
-    if (button) button.classList.add('active');
-    const packLabel = document.getElementById('buybox-pack');
-    if (packLabel) packLabel.textContent = weight + ' pack';
+    document.querySelectorAll('.pdp-variant').forEach((item) => item.classList.remove('is-active'));
+    if (button) button.classList.add('is-active');
     renderPrice();
 }
 
@@ -303,16 +389,50 @@ function setMainImage(src, thumb) {
     mainImg.src = productImageUrl(src);
     mainImg.alt = product ? product.name : 'Sanmita Globals product';
     if (thumb) {
-        document.querySelectorAll('.az-thumbs img').forEach((item) => item.classList.remove('active'));
+        document.querySelectorAll('.pdp-thumbs img').forEach((item) => item.classList.remove('active'));
         thumb.classList.add('active');
     }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[character]));
+}
+
+function renderRelated() {
+    const grid = document.getElementById('related-grid');
+    if (!grid || !product) return;
+    const sameCategory = products.filter((item) => Number(item.id) !== Number(product.id) && item.category === product.category);
+    const rest = products.filter((item) => Number(item.id) !== Number(product.id) && item.category !== product.category);
+    const related = [...sameCategory, ...rest].slice(0, 4);
+    const section = grid.closest('.pdp-related');
+    if (section) section.style.display = related.length ? '' : 'none';
+    grid.innerHTML = related.map((item) => {
+        const image = productImageUrl((Array.isArray(item.images) && item.images[0]) || item.image);
+        return `<a class="pdp-card" href="/product/${item.id}">
+            <div class="pdp-card-img"><img src="${image}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='/Logo.png';"></div>
+            <div class="pdp-card-body">
+                <span class="pdp-card-cat">${escapeHtml(item.category)}</span>
+                <h3>${escapeHtml(item.name)}</h3>
+                <span class="pdp-card-price">${formatINR(item.price)} <small>/ kg</small></span>
+            </div>
+        </a>`;
+    }).join('');
 }
 
 if (product) {
     document.title = `${product.name} — Sanmita Globals`;
     document.getElementById('prod-name').textContent = product.name;
     document.getElementById('cat-badge').textContent = product.category;
-    document.getElementById('prod-desc').textContent = product.desc || 'Freshly packed pantry staple from Sanmita Globals.';
+    const description = product.desc || 'Freshly packed pantry staple from Sanmita Globals.';
+    document.getElementById('prod-desc').textContent = description;
+    const shortDescription = document.getElementById('prod-desc-short');
+    if (shortDescription) shortDescription.textContent = description;
     document.getElementById('crumb-cat').textContent = product.category;
     document.getElementById('crumb-name').textContent = product.name;
 
@@ -351,15 +471,20 @@ if (product) {
         mainImg.style.transform = 'scale(1)';
     };
 
-    const defaultButton = document.querySelector('.az-variant-btn[data-weight="1kg"]');
+    const defaultButton = document.querySelector('.pdp-variant[data-weight="1kg"]');
     if (defaultButton) {
-        document.querySelectorAll('.az-variant-btn').forEach((item) => item.classList.remove('active'));
-        defaultButton.classList.add('active');
+        document.querySelectorAll('.pdp-variant').forEach((item) => item.classList.remove('is-active'));
+        defaultButton.classList.add('is-active');
     }
     renderPrice();
+    renderRelated();
 } else {
     document.getElementById('prod-name').textContent = 'Product not found';
     document.getElementById('prod-desc').textContent = 'This product may have been removed. Browse the pantry for more.';
+    const shortDescription = document.getElementById('prod-desc-short');
+    if (shortDescription) shortDescription.textContent = 'This product may have been removed. Browse the pantry for more.';
+    const relatedSection = document.querySelector('.pdp-related');
+    if (relatedSection) relatedSection.style.display = 'none';
 }
 
 function addToCartDetail() {
