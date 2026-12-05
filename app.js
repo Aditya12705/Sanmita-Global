@@ -1,4 +1,4 @@
-let products = JSON.parse(localStorage.getItem('sanmita_products') || JSON.stringify([
+const defaultProducts = [
     { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
     { id: 2, name: "Cashew W240", category: "Nuts", price: 1175, originalPrice: 1470, image: "E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png", images: ["E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png","E Commerce Images/Cashew 240/Cashew 240.png","E Commerce Images/Cashew 240/Cashew 240.webp"], desc: "Larger size gourmet cashews (W240 count), rich buttery flavor, perfect for gifting." },
     { id: 3, name: "Cashew W180", category: "Nuts", price: 1325, originalPrice: 1650, image: "E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png", images: ["E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png","E Commerce Images/Cashew 320/Cashew-320.webp"], desc: "Jumbo whole cashews (W180 count), extra large kernels, premium quality." },
@@ -37,7 +37,51 @@ let products = JSON.parse(localStorage.getItem('sanmita_products') || JSON.strin
     { id: 36, name: "Javitri (Mace)", category: "Spices", price: 3315, originalPrice: 4145, image: "E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png", images: ["E Commerce Images/Javitri/Sanmita Global Mace Javitri Pouch.png","E Commerce Images/Javitri/Silver Mace Spice Pouch Back Label.png"], desc: "Premium mace (nutmeg covering), delicate warm flavor for rich dishes."},
     { id: 37, name: "Jaifal (Nutmeg)", category: "Spices", price: 1125, originalPrice: 1405, image: "E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png", images: ["E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","E Commerce Images/Nutmeg_Jayfal/Nutmeg Spice Pouch with Whole Nutmegs.png"], desc: "Whole nutmeg, warm sweet spice for baking and savory dishes."},
     { id: 38, name: "Trail Mix", category: "Spices", price: 860, originalPrice: 1075, image: "E Commerce Images/Trail Mix/Trail Mix-1.webp", images: ["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"], desc: "Healthy mix of nuts, seeds, and dried fruits — perfect snack."}
-]));
+];
+
+function productImageUrl(src) {
+    if (!src) return '/Logo.png';
+    const value = String(src).trim();
+    if (!value) return '/Logo.png';
+    if (/^(https?:)?\/\//i.test(value) || value.startsWith('data:') || value.startsWith('blob:')) return value;
+    return '/' + encodeURI(value.replace(/^\/+/, ''));
+}
+
+function loadStoredProducts() {
+    let stored = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_products') || '[]');
+        if (Array.isArray(parsed)) stored = parsed;
+    } catch (error) {
+        console.warn('Could not read saved products, using defaults.', error);
+    }
+
+    if (!stored.length) return defaultProducts;
+
+    return stored.map((item) => {
+        const fallback = defaultProducts.find((product) => String(product.id) === String(item.id));
+        const rawPrice = Number(item.price);
+        const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : (fallback ? fallback.price : 0);
+        const rawOriginal = Number(item.originalPrice);
+        const originalPrice = Number.isFinite(rawOriginal) && rawOriginal > price ? rawOriginal : Math.round(price * 1.25);
+        const savedImages = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
+        if (!savedImages.length && item.image) savedImages.push(item.image);
+        if (!savedImages.length && fallback) savedImages.push(...(fallback.images || [fallback.image]));
+
+        return {
+            ...fallback,
+            ...item,
+            id: Number.isFinite(Number(item.id)) ? Number(item.id) : item.id,
+            price,
+            originalPrice,
+            image: item.image || savedImages[0] || (fallback ? fallback.image : ''),
+            images: savedImages,
+            desc: item.desc || (fallback ? fallback.desc : '')
+        };
+    });
+}
+
+let products = loadStoredProducts();
 
 let cart = [];
 let lastFocused = null;
@@ -172,7 +216,7 @@ function renderProducts(filter = "All") {
         return `
             <article class="product-card" style="--delay: ${index * 35}ms" onclick="location.href='/product/${product.id}'">
                 <div class="product-media">
-                    <img src="${encodeURI(product.image)}" alt="${product.name}" loading="eager" decoding="async" style="object-position: ${position}">
+                    <img src="${productImageUrl(product.image)}" alt="${product.name}" loading="eager" decoding="async" style="object-position: ${position}" onerror="this.onerror=null;this.src='/Logo.png'">
                     <span class="product-cat">${product.category}</span>
                     <span class="product-no">${number}</span>
                     <button type="button" class="quick-add" onclick="event.stopPropagation(); addToCart(${product.id})" aria-label="Add ${product.name} to basket">
@@ -231,15 +275,17 @@ function filterCategory(category) {
 }
 
 function addToCart(id) {
-    const product = products.find((item) => item.id === id);
+    const product = products.find((item) => Number(item.id) === Number(id));
     if (!product) {
         return;
     }
-    const existing = cart.find((item) => item.id === id);
+    const weight = '1kg';
+    const lineId = `${product.id}:${weight}`;
+    const existing = cart.find((item) => (item.lineId || `${item.id}:${item.weight || '1kg'}`) === lineId);
     if (existing) {
         existing.qty += 1;
     } else {
-        cart.push({ ...product, qty: 1 });
+        cart.push({ ...product, productId: product.id, weight, lineId, qty: 1 });
     }
     updateCartUI();
     saveCart(cart);
@@ -252,21 +298,23 @@ function addToCart(id) {
     showToast(`${product.name} added to your basket.`);
 }
 
-function changeQty(id, delta) {
-    const item = cart.find((entry) => entry.id === id);
+function changeQty(lineKey, delta) {
+    const key = decodeURIComponent(String(lineKey));
+    const item = cart.find((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) === key);
     if (!item) {
         return;
     }
     item.qty += delta;
     if (item.qty <= 0) {
-        cart = cart.filter((entry) => entry.id !== id);
+        cart = cart.filter((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) !== key);
     }
     updateCartUI();
     saveCart(cart);
 }
 
-function removeFromCart(id) {
-    cart = cart.filter((item) => item.id !== id);
+function removeFromCart(lineKey) {
+    const key = decodeURIComponent(String(lineKey));
+    cart = cart.filter((item) => String(item.lineId || `${item.id}:${item.weight || '1kg'}`) !== key);
     updateCartUI();
     saveCart(cart);
 }
@@ -282,7 +330,7 @@ function updateCartUI() {
         return;
     }
 
-    const count = cart.reduce((sum, item) => sum + item.qty, 0);
+    const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
     if (badge) {
         badge.textContent = count;
     }
@@ -306,34 +354,38 @@ function updateCartUI() {
         return;
     }
 
-    items.innerHTML = cart.map((item) => `
+    items.innerHTML = cart.map((item) => {
+        const lineKey = encodeURIComponent(item.lineId || `${item.id}:${item.weight || '1kg'}`);
+        const weight = item.weight || '1kg';
+        return `
         <div class="cart-item">
-            <img src="${item.image}" alt="${item.name}" loading="lazy">
+            <img src="${productImageUrl(item.image)}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='/Logo.png'">
             <div class="cart-item-body">
                 <div class="cart-item-top">
                     <h3>${item.name}</h3>
-                    <button type="button" class="cart-remove" onclick="removeFromCart(${item.id})" aria-label="Remove ${item.name}">
+                    <button type="button" class="cart-remove" onclick="removeFromCart('${lineKey}')" aria-label="Remove ${item.name}">
                         <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
                     </button>
                 </div>
                 <div class="cart-item-bottom">
                     <div class="qty">
-                        <button type="button" onclick="changeQty(${item.id}, -1)" aria-label="Decrease ${item.name} quantity">
+                        <button type="button" onclick="changeQty('${lineKey}', -1)" aria-label="Decrease ${item.name} quantity">
                             <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
                         </button>
                         <span>${item.qty}</span>
-                        <button type="button" onclick="changeQty(${item.id}, 1)" aria-label="Increase ${item.name} quantity">
+                        <button type="button" onclick="changeQty('${lineKey}', 1)" aria-label="Increase ${item.name} quantity">
                             <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
                         </button>
                     </div>
                     <div>
-                        <div class="cart-item-price">${formatINR(item.price)} × ${item.qty} kg</div>
+                        <div class="cart-item-price">${formatINR(item.price)} × ${item.qty} ${weight} pack</div>
                         <strong>${formatINR(item.price * item.qty)}</strong>
                     </div>
                 </div>
             </div>
         </div>
-    `).join("");
+    `;
+    }).join("");
 
     total.textContent = formatINR(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
 }
@@ -553,16 +605,7 @@ async function init() {
         }
     }
 
-    // Load products from localStorage if admin updated them
-    const storedProducts = localStorage.getItem('sanmita_products');
-    if (storedProducts) {
-        try {
-            const parsed = JSON.parse(storedProducts);
-            if (parsed && parsed.length > 0) {
-                products = parsed;
-            }
-        } catch(e) {}
-    }
+    products = loadStoredProducts();
 
     const savedCart = await loadCart();
     if (savedCart && savedCart.length) {

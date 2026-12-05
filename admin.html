@@ -153,7 +153,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
-let products = [
+const defaultProducts = [
     { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
     { id: 2, name: "Cashew W240", category: "Nuts", price: 1175, originalPrice: 1470, image: "E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png", images: ["E Commerce Images/Cashew 240/Bowl of Cashews with Green Leaves.png","E Commerce Images/Cashew 240/Cashew 240.png","E Commerce Images/Cashew 240/Cashew 240.webp"], desc: "Larger size gourmet cashews (W240 count), rich buttery flavor, perfect for gifting." },
     { id: 3, name: "Cashew W180", category: "Nuts", price: 1325, originalPrice: 1650, image: "E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png", images: ["E Commerce Images/Cashew 320/Ornate Golden Bowl of Cashews.png","E Commerce Images/Cashew 320/Cashew-320.webp"], desc: "Jumbo whole cashews (W180 count), extra large kernels, premium quality." },
@@ -193,6 +193,26 @@ let products = [
     { id: 37, name: "Jaifal (Nutmeg)", category: "Spices", price: 1125, originalPrice: 1405, image: "E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png", images: ["E Commerce Images/Nutmeg_Jayfal/Sanmita Global Nutmeg Pouch.png","E Commerce Images/Nutmeg_Jayfal/Nutmeg Spice Pouch with Whole Nutmegs.png"], desc: "Whole nutmeg, warm sweet spice for baking and savory dishes."},
     { id: 38, name: "Trail Mix", category: "Spices", price: 860, originalPrice: 1075, image: "E Commerce Images/Trail Mix/Trail Mix-1.webp", images: ["E Commerce Images/Trail Mix/Trail Mix-1.webp","E Commerce Images/Trail Mix/Trail Mix-2.webp","E Commerce Images/Trail Mix/Trail Mix Whole_.webp"], desc: "Healthy mix of nuts, seeds, and dried fruits — perfect snack."}
 ];
+
+function adminImageUrl(src) {
+    if (!src) return '/Logo.png';
+    const value = String(src).trim();
+    if (!value) return '/Logo.png';
+    if (/^(https?:)?\/\//i.test(value) || value.startsWith('data:') || value.startsWith('blob:')) return value;
+    return '/' + encodeURI(value.replace(/^\/+/, ''));
+}
+
+function loadStoredProducts() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_products') || '[]');
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+    } catch (error) {
+        console.warn('Could not read saved products, using defaults.', error);
+    }
+    return defaultProducts;
+}
+
+let products = loadStoredProducts();
 
 let supabaseReady = false;
 async function initSupabaseClient() {
@@ -236,7 +256,7 @@ function renderProducts() {
     products.forEach((p) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><img src="${encodeURI(p.image || (p.images && p.images[0]) || '')}" alt=""></td>
+            <td><img src="${adminImageUrl(p.image || (p.images && p.images[0]) || '')}" alt="" onerror="this.onerror=null;this.src='/Logo.png'"></td>
             <td><strong>${p.name}</strong></td>
             <td>${p.category}</td>
             <td>₹${p.price}</td>
@@ -256,7 +276,7 @@ function addImageField(url = '') {
     if(container.children.length === 0) div.classList.add('main');
     
     div.innerHTML = `
-        <img src="${encodeURI(url || 'Logo.png')}" class="preview-thumb" style="width:36px;height:36px;object-fit:cover;border-radius:4px;">
+        <img src="${adminImageUrl(url || 'Logo.png')}" class="preview-thumb" style="width:36px;height:36px;object-fit:cover;border-radius:4px;" onerror="this.onerror=null;this.src='/Logo.png'">
         <input type="file" accept="image/*" onchange="handleFileSelect(event, this)">
         <input type="hidden" class="img-url-val" value="${url}">
         <button type="button" class="btn-action ${container.children.length === 0 ? 'btn-dark main-btn' : ''}" onclick="makeMain(this)">${container.children.length === 0 ? 'Main Image' : 'Make Main'}</button>
@@ -342,8 +362,15 @@ function saveProduct(e) {
     const name = document.getElementById('p-name').value;
     const category = document.getElementById('p-cat').value;
     const price = Number(document.getElementById('p-price').value);
-    const originalPrice = Number(document.getElementById('p-orig').value) || null;
+    const originalInput = Number(document.getElementById('p-orig').value);
     const desc = document.getElementById('p-desc').value;
+
+    if (!Number.isFinite(price) || price <= 0) {
+        alert('Please enter a valid price greater than 0.');
+        return;
+    }
+
+    const originalPrice = Number.isFinite(originalInput) && originalInput > price ? originalInput : Math.round(price * 1.25);
 
     const hiddenVals = document.querySelectorAll('#img-container .img-url-val');
     const images = Array.from(hiddenVals).map(i => i.value.trim()).filter(Boolean);
