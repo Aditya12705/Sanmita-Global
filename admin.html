@@ -631,6 +631,48 @@ function renderProducts() {
     renderCategoryBreakdown();
 }
 
+const pendingImageTasks = new Set();
+
+function fileToOptimizedDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) {
+            reject(new Error('Not an image file'));
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const raw = String(reader.result || '');
+            if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+                resolve(raw);
+                return;
+            }
+            const image = new Image();
+            image.onload = () => {
+                try {
+                    const maxDimension = 1200;
+                    const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+                    const width = Math.max(1, Math.round(image.width * scale));
+                    const height = Math.max(1, Math.round(image.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const context = canvas.getContext('2d');
+                    context.fillStyle = '#ffffff';
+                    context.fillRect(0, 0, width, height);
+                    context.drawImage(image, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.82));
+                } catch (error) {
+                    resolve(raw);
+                }
+            };
+            image.onerror = () => resolve(raw);
+            image.src = raw;
+        };
+        reader.onerror = () => reject(reader.error || new Error('Could not read image'));
+        reader.readAsDataURL(file);
+    });
+}
+
 function addImageField(url = '') {
     const container = document.getElementById('img-container');
     const div = document.createElement('div');
@@ -654,39 +696,51 @@ function addImageField(url = '') {
 async function handleFileSelect(e, fileInput) {
     const file = fileInput.files[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        showToast('Please choose an image file.');
+        fileInput.value = '';
+        return;
+    }
     const item = fileInput.closest('.img-item');
     const thumb = item.querySelector('.preview-thumb');
     const hiddenVal = item.querySelector('.img-url-val');
 
-    // Local preview immediately
     const localUrl = URL.createObjectURL(file);
     thumb.src = localUrl;
+    showToast('Preparing image…');
+
+    const task = (async () => {
+        const dataUrl = await fileToOptimizedDataUrl(file);
+        hiddenVal.value = dataUrl;
+        thumb.src = dataUrl;
+    })();
+    pendingImageTasks.add(task);
+
+    try {
+        await task;
+        showToast('Image ready. Save the product to keep it.');
+    } catch (error) {
+        console.error('Image read error:', error);
+        showToast('Could not read that image. Please try another file.');
+        return;
+    } finally {
+        pendingImageTasks.delete(task);
+        URL.revokeObjectURL(localUrl);
+    }
 
     if (supabaseReady && window.supabaseAdmin) {
         try {
-            showToast('Uploading to Supabase...');
-            const fileName = `product_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-            const { data, error } = await window.supabaseAdmin.storage
+            const fileName = `product_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]+/g, '_')}`;
+            const { error } = await window.supabaseAdmin.storage
                 .from('products')
-                .upload(fileName, file);
+                .upload(fileName, file, { upsert: true, contentType: file.type });
 
             if (error) throw error;
-
-            const { data: { publicUrl } } = window.supabaseAdmin.storage
-                .from('products')
-                .getPublicUrl(fileName);
-
-            hiddenVal.value = publicUrl;
-            showToast('Uploaded to Supabase successfully!');
-        } catch (err) {
-            console.error('Supabase upload error:', err);
-            // fallback to local path string if bucket doesn't exist
-            hiddenVal.value = `E Commerce Images/${file.name}`;
-            showToast('Stored locally/reference created.');
+            showToast('Image saved locally and backed up to Supabase.');
+        } catch (error) {
+            console.warn('Supabase upload skipped:', error);
+            showToast('Image saved locally.');
         }
-    } else {
-        hiddenVal.value = `E Commerce Images/${file.name}`;
-        showToast('Image attached locally.');
     }
 }
 
@@ -720,8 +774,14 @@ function updateMainLabel() {
     });
 }
 
-function saveProduct(e) {
+async function saveProduct(e) {
     e.preventDefault();
+
+    if (pendingImageTasks.size) {
+        showToast('Preparing images…');
+        await Promise.allSettled([...pendingImageTasks]);
+    }
+
     const id = document.getElementById('edit-id').value;
     const name = document.getElementById('p-name').value;
     const category = document.getElementById('p-cat').value;
@@ -737,7 +797,9 @@ function saveProduct(e) {
     const originalPrice = Number.isFinite(originalInput) && originalInput > price ? originalInput : Math.round(price * 1.25);
 
     const hiddenVals = document.querySelectorAll('#img-container .img-url-val');
-    const images = Array.from(hiddenVals).map(i => i.value.trim()).filter(Boolean);
+    const images = Array.from(hiddenVals)
+        .map(i => i.value.trim())
+        .filter(url => url && !url.startsWith('blob:'));
     const image = images[0] || '';
 
     if (images.length === 0) {
@@ -745,20 +807,28 @@ function saveProduct(e) {
         return;
     }
 
+    let nextProducts = products;
+    let successMessage = '';
     if (id) {
-        const p = products.find(x => x.id == id);
-        if (p) {
-            p.name = name; p.category = category; p.price = price; p.originalPrice = originalPrice; p.desc = desc; p.images = images; p.image = image;
-        }
-        showToast('Product updated successfully.');
+        nextProducts = products.map((product) => String(product.id) === String(id)
+            ? { ...product, name, category, price, originalPrice, desc, images, image }
+            : product);
+        successMessage = 'Product updated successfully.';
     } else {
-        const newP = { id: Date.now(), name, category, price, originalPrice, desc, images, image };
-        products.push(newP);
-        showToast('New product added successfully.');
+        nextProducts = [...products, { id: Date.now(), name, category, price, originalPrice, desc, images, image }];
+        successMessage = 'New product added successfully.';
     }
 
-    localStorage.setItem('sanmita_products', JSON.stringify(products));
+    try {
+        localStorage.setItem('sanmita_products', JSON.stringify(nextProducts));
+    } catch (error) {
+        console.error('Could not save products:', error);
+        alert('Could not save this product. The image may be too large for browser storage. Please try a smaller image.');
+        return;
+    }
 
+    products = nextProducts;
+    showToast(successMessage);
     closeProductDrawer();
     resetForm();
     renderProducts();
