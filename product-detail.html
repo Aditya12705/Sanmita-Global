@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sanmita Globals — Product Details</title>
-<link rel="icon" href="Logo.png">
+<link rel="icon" href="/Logo.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/styles.css">
 <style>
 .az-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 480px 1fr 320px; gap: 2rem; }
 @media(max-width: 1024px) { .az-container { grid-template-columns: 1fr; } }
@@ -50,7 +50,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a href="/" class="brand">
-            <img src="Logo.png" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
+            <img src="/Logo.png" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
             <span class="brand-copy">
                 <span class="brand-name">Sanmita</span>
                 <span class="brand-sub">Globals · Bengaluru</span>
@@ -163,7 +163,7 @@
 <!-- Razorpay Checkout Script -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<script src="/supabase-config.js"></script>
 <script>
 let products = JSON.parse(localStorage.getItem('sanmita_products') || JSON.stringify([
     { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
@@ -211,8 +211,12 @@ if (stored) {
     try { const p = JSON.parse(stored); if (p.length) products = p; } catch(e){}
 }
 
+const pathParts = window.location.pathname.split('/');
+const pathId = parseInt(pathParts[pathParts.length - 1]);
 const params = new URLSearchParams(window.location.search);
-const product = products.find(p => p.id === parseInt(params.get('id'))) || products[0];
+const queryId = parseInt(params.get('id'));
+const productId = !isNaN(pathId) ? pathId : (!isNaN(queryId) ? queryId : 1);
+const product = products.find(p => p.id === productId) || products[0];
 
 let currentBasePrice = product.price;
 let currentMultiplier = 1;
