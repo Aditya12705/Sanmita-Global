@@ -288,6 +288,7 @@ function addToCart(id) {
         cart.push({ ...product, productId: product.id, weight, lineId, qty: 1 });
     }
     updateCartUI();
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
     const badge = document.getElementById("cart-badge");
     if (badge) {
@@ -295,7 +296,42 @@ function addToCart(id) {
         void badge.offsetWidth;
         badge.classList.add("pop");
     }
-    showToast(`${product.name} added to your basket.`);
+    showCartPopup(product, weight, 1, product.price, product.image);
+}
+
+let popupTimer = null;
+function showCartPopup(product, weight, qty, price, image) {
+    let popup = document.getElementById("cart-popup");
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "cart-popup";
+        popup.className = "cart-popup";
+        document.body.appendChild(popup);
+    }
+    popup.innerHTML = `
+        <div class="cart-popup-top">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <img src="${productImageUrl(image || product.image)}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;background:#fff;">
+                <div>
+                    <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--amber);font-weight:700;">Added to basket</span>
+                    <h4 style="font-size:13px;font-weight:600;color:var(--cream);margin:2px 0;">${product.name}</h4>
+                    <p style="font-size:11px;color:rgba(247,241,230,0.7);margin:0;">${weight} · ${formatINR(price * qty)}</p>
+                </div>
+            </div>
+            <button type="button" class="cart-popup-close" onclick="hideCartPopup()" aria-label="Close">×</button>
+        </div>
+        <button type="button" style="width:100%; margin-top:12px; padding:10px; font-size:12px; font-weight:600; background:var(--amber); color:var(--ink); border:none; border-radius:8px; cursor:pointer;" onclick="toggleCart(true); hideCartPopup();">View basket &amp; checkout</button>
+    `;
+    popup.classList.add("is-visible");
+    window.clearTimeout(popupTimer);
+    popupTimer = window.setTimeout(() => hideCartPopup(), 5000);
+}
+
+function hideCartPopup() {
+    const popup = document.getElementById("cart-popup");
+    if (popup) {
+        popup.classList.remove("is-visible");
+    }
 }
 
 function changeQty(lineKey, delta) {
@@ -309,6 +345,7 @@ function changeQty(lineKey, delta) {
         cart = cart.filter((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) !== key);
     }
     updateCartUI();
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
 }
 
@@ -316,6 +353,7 @@ function removeFromCart(lineKey) {
     const key = decodeURIComponent(String(lineKey));
     cart = cart.filter((item) => String(item.lineId || `${item.id}:${item.weight || '1kg'}`) !== key);
     updateCartUI();
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
 }
 
@@ -607,9 +645,22 @@ async function init() {
 
     products = loadStoredProducts();
 
-    const savedCart = await loadCart();
-    if (savedCart && savedCart.length) {
-        cart = savedCart;
+    let storedCart = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+        if (Array.isArray(parsed)) storedCart = parsed;
+    } catch (e) {
+        storedCart = [];
+    }
+
+    if (storedCart.length) {
+        cart = storedCart;
+    } else {
+        const savedCart = await loadCart();
+        if (savedCart && savedCart.length) {
+            cart = savedCart;
+            localStorage.setItem('sanmita_cart', JSON.stringify(cart));
+        }
     }
 
     renderProducts("All");

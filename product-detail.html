@@ -113,11 +113,11 @@
             <a href="/#visit">Visit</a>
         </nav>
         <div class="header-actions">
-            <a href="/#products" class="cart-trigger" title="Browse the pantry and open your basket">
+            <button type="button" class="cart-trigger" onclick="toggleCart(true)" title="Open your basket">
                 <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
                 <span>Basket</span>
                 <span class="cart-count" id="cart-badge">0</span>
-            </a>
+            </button>
         </div>
     </div>
 </header>
@@ -126,6 +126,10 @@
     <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6.5 8.5h11l1 12h-13l1-12Z"/><path d="M9 9V6.75a3 3 0 0 1 6 0V9"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
 </svg>
 
 <main class="pdp-main">
@@ -518,23 +522,189 @@ function addToCartDetail() {
     }
 
     localStorage.setItem('sanmita_cart', JSON.stringify(cart));
-    alert(`${product.name} (${currentWeight}) added to basket.`);
-    updateBadge();
+    updateCartUI();
+    showCartPopup(product, currentWeight, qty, currentUnitPrice, product.image);
 }
 
-function updateBadge() {
+let popupTimer = null;
+function showCartPopup(product, weight, qty, price, image) {
+    let popup = document.getElementById("cart-popup");
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "cart-popup";
+        popup.className = "cart-popup";
+        document.body.appendChild(popup);
+    }
+    popup.innerHTML = `
+        <div class="cart-popup-top">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <img src="${productImageUrl(image || product.image)}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;background:#fff;">
+                <div>
+                    <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--amber);font-weight:700;">Added to basket</span>
+                    <h4 style="font-size:13px;font-weight:600;color:var(--cream);margin:2px 0;">${product.name} (${weight})</h4>
+                    <p style="font-size:11px;color:rgba(247,241,230,0.7);margin:0;">Qty: ${qty} · ${formatINR(price * qty)}</p>
+                </div>
+            </div>
+            <button type="button" class="cart-popup-close" onclick="hideCartPopup()" aria-label="Close">×</button>
+        </div>
+        <button type="button" style="width:100%; margin-top:12px; padding:10px; font-size:12px; font-weight:600; background:var(--amber); color:var(--ink); border:none; border-radius:8px; cursor:pointer;" onclick="toggleCart(true); hideCartPopup();">View basket &amp; checkout</button>
+    `;
+    popup.classList.add("is-visible");
+    window.clearTimeout(popupTimer);
+    popupTimer = window.setTimeout(() => hideCartPopup(), 5000);
+}
+
+function hideCartPopup() {
+    const popup = document.getElementById("cart-popup");
+    if (popup) {
+        popup.classList.remove("is-visible");
+    }
+}
+
+function changeCartQty(lineKey, delta) {
     let cart = [];
     try {
         const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
         if (Array.isArray(parsed)) cart = parsed;
-    } catch (error) {
+    } catch (e) {
         cart = [];
     }
+    const key = decodeURIComponent(String(lineKey));
+    const item = cart.find((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) === key);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) {
+        cart = cart.filter((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) !== key);
+    }
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
+    updateCartUI();
+}
+
+function removeFromCart(lineKey) {
+    let cart = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+        if (Array.isArray(parsed)) cart = parsed;
+    } catch (e) {
+        cart = [];
+    }
+    const key = decodeURIComponent(String(lineKey));
+    cart = cart.filter((item) => String(item.lineId || `${item.id}:${item.weight || '1kg'}`) !== key);
+    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
+    updateCartUI();
+}
+
+function toggleCart(force) {
+    const drawer = document.getElementById("cart-drawer");
+    if (!drawer) return;
+    const isOpen = drawer.classList.contains("is-open");
+    const shouldOpen = typeof force === "boolean" ? force : !isOpen;
+    drawer.classList.toggle("is-open", shouldOpen);
+    drawer.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+    document.body.classList.toggle("no-scroll", shouldOpen);
+}
+
+function updateCartUI() {
+    let cart = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+        if (Array.isArray(parsed)) cart = parsed;
+    } catch (e) {
+        cart = [];
+    }
+
     const badge = document.getElementById('cart-badge');
+    const floatCount = document.getElementById('cart-float-count');
+    const floatBtn = document.getElementById('cart-float');
+    const items = document.getElementById('cart-items');
+    const total = document.getElementById('cart-total');
+
     const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
     if (badge) badge.textContent = count;
+    if (floatCount) floatCount.textContent = count;
+    if (floatBtn) floatBtn.classList.toggle("is-visible", count > 0);
+
+    if (!items || !total) return;
+
+    if (!cart.length) {
+        items.innerHTML = `
+            <div class="cart-empty">
+                <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+                <h3>Your basket is empty</h3>
+                <p>Start with a collection or browse the full pantry.</p>
+                <a href="/#products" class="btn btn--ink" onclick="toggleCart(false)">Browse the pantry</a>
+            </div>
+        `;
+        total.textContent = formatINR(0);
+        return;
+    }
+
+    items.innerHTML = cart.map((item) => {
+        const lineKey = encodeURIComponent(item.lineId || `${item.id}:${item.weight || '1kg'}`);
+        const weight = item.weight || '1kg';
+        return `
+        <div class="cart-item">
+            <img src="${productImageUrl(item.image)}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='/Logo.png'">
+            <div class="cart-item-body">
+                <div class="cart-item-top">
+                    <h3>${item.name}</h3>
+                    <button type="button" class="cart-remove" onclick="removeFromCart('${lineKey}')" aria-label="Remove ${item.name}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                    </button>
+                </div>
+                <div class="cart-item-bottom">
+                    <div class="qty">
+                        <button type="button" onclick="changeCartQty('${lineKey}', -1)" aria-label="Decrease quantity">
+                            <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+                        </button>
+                        <span>${item.qty}</span>
+                        <button type="button" onclick="changeCartQty('${lineKey}', 1)" aria-label="Increase quantity">
+                            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                        </button>
+                    </div>
+                    <div>
+                        <div class="cart-item-price">${formatINR(item.price)} × ${item.qty}</div>
+                        <strong>${formatINR(item.price * item.qty)}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    }).join("");
+
+    total.textContent = formatINR(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
 }
-updateBadge();
+
+async function checkoutCart() {
+    let cart = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+        if (Array.isArray(parsed)) cart = parsed;
+    } catch (e) {
+        cart = [];
+    }
+    if (!cart.length) {
+        alert("Your basket is empty.");
+        return;
+    }
+    try {
+        if (typeof window.supabaseClient !== 'undefined' && window.supabaseClient) {
+            await window.supabaseClient.from('checkout_requests').insert([{
+                items: cart,
+                total: cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+                created_at: new Date().toISOString()
+            }]);
+        }
+    } catch (err) {
+        console.warn('Checkout save notice:', err);
+    }
+    alert("Checkout request received! We will call you to confirm your order and pickup at Abbigere.");
+    localStorage.removeItem('sanmita_cart');
+    updateCartUI();
+    toggleCart(false);
+}
+
+updateCartUI();
 
 // Razorpay Payment Integration
 function startRazorpayCheckout() {
@@ -550,7 +720,6 @@ function startRazorpayCheckout() {
         "image": "/Logo.png",
         "handler": function (response){
             alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
-            // Save order to Supabase / clear cart
             window.location.href = '/?success=true';
         },
         "prefill": {
@@ -571,5 +740,36 @@ function startRazorpayCheckout() {
     }
 }
 </script>
+
+<div class="cart-shell" id="cart-drawer" aria-hidden="true">
+    <button type="button" class="cart-backdrop" onclick="toggleCart()" tabindex="-1" aria-hidden="true"></button>
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+        <div class="cart-head">
+            <div>
+                <p class="kicker">Your selection</p>
+                <h2 id="cart-title">Basket</h2>
+            </div>
+            <button type="button" class="cart-close" id="cart-close" onclick="toggleCart()" aria-label="Close basket">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-foot">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <strong id="cart-total">₹0</strong>
+            </div>
+            <p>Prices are per kilo. We will confirm stock and pickup details when you check out.</p>
+            <button type="button" class="btn btn--ink cart-checkout" onclick="checkoutCart()">Request checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+        </div>
+    </aside>
+</div>
+
+<button type="button" class="cart-float" id="cart-float" onclick="toggleCart(true)" aria-label="Open basket">
+    <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+    <span class="cart-float-count" id="cart-float-count">0</span>
+</button>
+
+<div class="cart-popup" id="cart-popup" aria-hidden="true"></div>
 </body>
 </html>
