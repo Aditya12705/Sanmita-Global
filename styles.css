@@ -340,10 +340,11 @@ section {
 .brand-logo {
     width: 52px;
     height: 52px;
-    border: 1px solid rgba(29, 41, 34, 0.12);
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 8px 18px rgba(29, 41, 34, 0.12);
+    object-fit: contain;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
 }
 
 .brand-copy {
@@ -696,8 +697,7 @@ section {
 .hero-stamp img {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .hero-stamp span {
@@ -1890,9 +1890,10 @@ section {
 .footer-brand-row img {
     width: 46px;
     height: 46px;
-    border: 1px solid rgba(247, 241, 230, 0.2);
-    border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
 }
 
 .footer-brand-row span {
