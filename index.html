@@ -449,9 +449,54 @@
                     <strong id="cart-total">₹0</strong>
                 </div>
                 <p>Prices are per kilo. We will confirm stock and pickup details when you check out.</p>
-                <button type="button" class="btn btn--ink cart-checkout" onclick="checkoutCart()">Request checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                <button type="button" class="btn btn--ink cart-checkout" onclick="checkoutCart()">Checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
             </div>
         </aside>
+    </div>
+
+    <div class="checkout-modal-shell" id="checkout-modal" aria-hidden="true">
+        <button type="button" class="checkout-backdrop" onclick="toggleCheckoutModal(false)" tabindex="-1" aria-hidden="true"></button>
+        <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            <div class="checkout-head">
+                <h3 id="checkout-title">Complete your order</h3>
+                <button type="button" class="cart-close" onclick="toggleCheckoutModal(false)" aria-label="Close">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </button>
+            </div>
+            <form id="checkout-form" onsubmit="submitCheckoutOrder(event)">
+                <div class="form-group">
+                    <label for="co-name">Full name *</label>
+                    <input type="text" id="co-name" required placeholder="e.g. Rajesh Sharma">
+                </div>
+                <div class="form-group">
+                    <label for="co-phone">Phone number *</label>
+                    <input type="tel" id="co-phone" required placeholder="e.g. +91 98765 43210">
+                </div>
+                <div class="form-group">
+                    <label for="co-address">Delivery address / Location *</label>
+                    <textarea id="co-address" rows="3" required placeholder="House no, Street, Area, Bengaluru - Pincode"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="co-fulfillment">Fulfillment method</label>
+                    <select id="co-fulfillment">
+                        <option value="pickup">Free store pickup (Simhadri Layout, Abbigere)</option>
+                        <option value="delivery">Home delivery (Bengaluru)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="co-payment">Payment method</label>
+                    <select id="co-payment">
+                        <option value="razorpay">Pay Online (Razorpay / UPI / Cards)</option>
+                        <option value="cod">Cash on Delivery / Pay at Pickup</option>
+                    </select>
+                </div>
+                <div class="checkout-total-row">
+                    <span>Total amount</span>
+                    <strong id="co-modal-total">₹0</strong>
+                </div>
+                <button type="submit" class="btn btn--ink" style="width:100%; justify-content:center;">Proceed to payment &amp; order</button>
+            </form>
+        </div>
     </div>
 
     <button type="button" class="cart-float" id="cart-float" onclick="toggleCart(true)" aria-label="Open basket">

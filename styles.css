@@ -3064,3 +3064,107 @@ section {
     background: var(--amber);
     color: var(--ink);
 }
+
+.checkout-modal-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    visibility: hidden;
+    pointer-events: none;
+}
+.checkout-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(15, 22, 18, 0.55);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity 0.4s var(--ease);
+    backdrop-filter: blur(3px);
+}
+.checkout-panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -46%) scale(0.95);
+    width: min(520px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 24px 70px rgba(15, 22, 18, 0.28);
+    opacity: 0;
+    transition: transform 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+.checkout-modal-shell.is-open {
+    visibility: visible;
+    pointer-events: auto;
+}
+.checkout-modal-shell.is-open .checkout-backdrop {
+    opacity: 1;
+}
+.checkout-modal-shell.is-open .checkout-panel {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+.checkout-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+.checkout-head h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--ink);
+    margin: 0;
+}
+.checkout-panel .form-group {
+    margin-bottom: 16px;
+}
+.checkout-panel label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+.checkout-panel input,
+.checkout-panel textarea,
+.checkout-panel select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+}
+.checkout-panel input:focus,
+.checkout-panel textarea:focus,
+.checkout-panel select:focus {
+    border-color: var(--amber);
+}
+.checkout-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 20px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.checkout-total-row strong {
+    font-size: 18px;
+    color: var(--amber);
+}

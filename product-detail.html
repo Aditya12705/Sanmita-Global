@@ -675,7 +675,7 @@ function updateCartUI() {
     total.textContent = formatINR(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
 }
 
-async function checkoutCart() {
+function checkoutCart() {
     let cart = [];
     try {
         const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
@@ -687,21 +687,94 @@ async function checkoutCart() {
         alert("Your basket is empty.");
         return;
     }
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const totalEl = document.getElementById("co-modal-total");
+    if (totalEl) totalEl.textContent = formatINR(total);
+    toggleCart(false);
+    toggleCheckoutModal(true);
+}
+
+function toggleCheckoutModal(force) {
+    const modal = document.getElementById("checkout-modal");
+    if (!modal) return;
+    const isOpen = modal.classList.contains("is-open");
+    const shouldOpen = typeof force === "boolean" ? force : !isOpen;
+    modal.classList.toggle("is-open", shouldOpen);
+    modal.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+    document.body.classList.toggle("no-scroll", shouldOpen);
+}
+
+async function submitCheckoutOrder(event) {
+    event.preventDefault();
+    let cart = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
+        if (Array.isArray(parsed)) cart = parsed;
+    } catch (e) {
+        cart = [];
+    }
+    const name = document.getElementById("co-name").value.trim();
+    const phone = document.getElementById("co-phone").value.trim();
+    const address = document.getElementById("co-address").value.trim();
+    const fulfillment = document.getElementById("co-fulfillment").value;
+    const payment = document.getElementById("co-payment").value;
+
+    if (!name || !phone || !address) {
+        alert("Please fill in all required checkout fields.");
+        return;
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const orderData = {
+        name,
+        phone,
+        address,
+        fulfillment,
+        payment,
+        items: cart,
+        total,
+        created_at: new Date().toISOString()
+    };
+
+    if (payment === 'razorpay') {
+        try {
+            var options = {
+                "key": "rzp_live_YOUR_RAZORPAY_KEY",
+                "amount": total * 100,
+                "currency": "INR",
+                "name": "Sanmita Globals",
+                "description": `Pantry Order (${cart.length} items)`,
+                "image": "/Logo.png",
+                "handler": function (response){
+                    alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    finalizeOrder(orderData);
+                },
+                "prefill": { name, email: "customer@sanmitaglobal.com", phone },
+                "theme": { "color": "#1d2922" }
+            };
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+            return;
+        } catch (e) {
+            // fallback
+        }
+    }
+
+    finalizeOrder(orderData);
+}
+
+async function finalizeOrder(orderData) {
     try {
         if (typeof window.supabaseClient !== 'undefined' && window.supabaseClient) {
-            await window.supabaseClient.from('checkout_requests').insert([{
-                items: cart,
-                total: cart.reduce((sum, item) => sum + item.price * item.qty, 0),
-                created_at: new Date().toISOString()
-            }]);
+            await window.supabaseClient.from('checkout_requests').insert([orderData]);
         }
     } catch (err) {
-        console.warn('Checkout save notice:', err);
+        console.warn('Order save notice:', err);
     }
-    alert("Checkout request received! We will call you to confirm your order and pickup at Abbigere.");
+    alert(`Order placed successfully! We will call ${orderData.phone} to confirm.`);
     localStorage.removeItem('sanmita_cart');
     updateCartUI();
-    toggleCart(false);
+    toggleCheckoutModal(false);
 }
 
 updateCartUI();
@@ -760,9 +833,54 @@ function startRazorpayCheckout() {
                 <strong id="cart-total">₹0</strong>
             </div>
             <p>Prices are per kilo. We will confirm stock and pickup details when you check out.</p>
-            <button type="button" class="btn btn--ink cart-checkout" onclick="checkoutCart()">Request checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+            <button type="button" class="btn btn--ink cart-checkout" onclick="checkoutCart()">Checkout <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
         </div>
     </aside>
+</div>
+
+<div class="checkout-modal-shell" id="checkout-modal" aria-hidden="true">
+    <button type="button" class="checkout-backdrop" onclick="toggleCheckoutModal(false)" tabindex="-1" aria-hidden="true"></button>
+    <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+        <div class="checkout-head">
+            <h3 id="checkout-title">Complete your order</h3>
+            <button type="button" class="cart-close" onclick="toggleCheckoutModal(false)" aria-label="Close">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+        </div>
+        <form id="checkout-form" onsubmit="submitCheckoutOrder(event)">
+            <div class="form-group">
+                <label for="co-name">Full name *</label>
+                <input type="text" id="co-name" required placeholder="e.g. Rajesh Sharma">
+            </div>
+            <div class="form-group">
+                <label for="co-phone">Phone number *</label>
+                <input type="tel" id="co-phone" required placeholder="e.g. +91 98765 43210">
+            </div>
+            <div class="form-group">
+                <label for="co-address">Delivery address / Location *</label>
+                <textarea id="co-address" rows="3" required placeholder="House no, Street, Area, Bengaluru - Pincode"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="co-fulfillment">Fulfillment method</label>
+                <select id="co-fulfillment">
+                    <option value="pickup">Free store pickup (Simhadri Layout, Abbigere)</option>
+                    <option value="delivery">Home delivery (Bengaluru)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="co-payment">Payment method</label>
+                <select id="co-payment">
+                    <option value="razorpay">Pay Online (Razorpay / UPI / Cards)</option>
+                    <option value="cod">Cash on Delivery / Pay at Pickup</option>
+                </select>
+            </div>
+            <div class="checkout-total-row">
+                <span>Total amount</span>
+                <strong id="co-modal-total">₹0</strong>
+            </div>
+            <button type="submit" class="btn btn--ink" style="width:100%; justify-content:center;">Proceed to payment &amp; order</button>
+        </form>
+    </div>
 </div>
 
 <button type="button" class="cart-float" id="cart-float" onclick="toggleCart(true)" aria-label="Open basket">

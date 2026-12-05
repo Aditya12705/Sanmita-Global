@@ -236,7 +236,7 @@ function renderProducts(filter = "All") {
                             <span>/ kg</span>
                             <s>${formatINR(product.originalPrice)}</s>
                         </div>
-                        <button type="button" class="add-btn" onclick="addToCart(${product.id})">
+                        <button type="button" class="add-btn" onclick="event.stopPropagation(); addToCart(${product.id})">
                             Add
                             <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
                         </button>
@@ -456,32 +456,92 @@ function toggleCart(force) {
     }
 }
 
-async function checkoutCart() {
+function checkoutCart() {
     if (!cart.length) {
         showToast("Your basket is empty. Add something first.");
         return;
     }
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const totalEl = document.getElementById("co-modal-total");
+    if (totalEl) totalEl.textContent = formatINR(total);
+    toggleCart(false);
+    toggleCheckoutModal(true);
+}
+
+function toggleCheckoutModal(force) {
+    const modal = document.getElementById("checkout-modal");
+    if (!modal) return;
+    const isOpen = modal.classList.contains("is-open");
+    const shouldOpen = typeof force === "boolean" ? force : !isOpen;
+    modal.classList.toggle("is-open", shouldOpen);
+    modal.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+    document.body.classList.toggle("no-scroll", shouldOpen);
+}
+
+async function submitCheckoutOrder(event) {
+    event.preventDefault();
+    const name = document.getElementById("co-name").value.trim();
+    const phone = document.getElementById("co-phone").value.trim();
+    const address = document.getElementById("co-address").value.trim();
+    const fulfillment = document.getElementById("co-fulfillment").value;
+    const payment = document.getElementById("co-payment").value;
+
+    if (!name || !phone || !address) {
+        alert("Please fill in all required checkout fields.");
+        return;
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const orderData = {
+        name,
+        phone,
+        address,
+        fulfillment,
+        payment,
+        items: cart,
+        total,
+        created_at: new Date().toISOString()
+    };
+
+    if (payment === 'razorpay') {
+        try {
+            var options = {
+                "key": "rzp_live_YOUR_RAZORPAY_KEY",
+                "amount": total * 100,
+                "currency": "INR",
+                "name": "Sanmita Globals",
+                "description": `Pantry Order (${cart.length} items)`,
+                "image": "/Logo.png",
+                "handler": function (response){
+                    alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    finalizeOrder(orderData);
+                },
+                "prefill": { name, email: "customer@sanmitaglobal.com", phone },
+                "theme": { "color": "#1d2922" }
+            };
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+            return;
+        } catch (e) {
+            // fallback
+        }
+    }
+
+    finalizeOrder(orderData);
+}
+
+async function finalizeOrder(orderData) {
     try {
         await waitForSupabase();
-        const { error } = await window.supabaseClient.from('checkout_requests').insert([{
-            items: cart,
-            total: cart.reduce((sum, item) => sum + item.price * item.qty, 0),
-            created_at: new Date().toISOString()
-        }]);
-        if (error) throw error;
-        showToast("Checkout request received. We will call you to confirm.");
-        cart = [];
-        updateCartUI();
-        saveCart(cart);
-        toggleCart(false);
+        await window.supabaseClient.from('checkout_requests').insert([orderData]);
     } catch (err) {
-        console.error('Error saving checkout:', err);
-        showToast("Checkout request received. We will call you to confirm.");
-        cart = [];
-        updateCartUI();
-        saveCart(cart);
-        toggleCart(false);
+        console.warn('Order save notice:', err);
     }
+    showToast(`Order placed successfully! We will call ${orderData.phone} to confirm.`);
+    cart = [];
+    localStorage.removeItem('sanmita_cart');
+    updateCartUI();
+    toggleCheckoutModal(false);
 }
 
 async function handleEnquiry(event) {
