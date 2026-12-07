@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1d2922">
+    <meta name="description" content="Sign in to your Sanmita Globals account to checkout and track your pantry orders.">
+    <title>Sign in or create account &middot; Sanmita Globals</title>
+    <link rel="icon" href="/Logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="auth-page">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="brand" aria-label="Sanmita Globals home">
+                <img src="/Logo.png" alt="Sanmita Globals" class="brand-logo" width="52" height="52">
+                <span class="brand-copy">
+                    <span class="brand-name">Sanmita</span>
+                    <span class="brand-sub">Globals &middot; Bengaluru</span>
+                </span>
+            </a>
+            <a href="/#products" class="btn btn--ink btn--sm">Back to pantry</a>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <div class="container">
+            <div class="auth-layout">
+                <section class="auth-story" aria-label="Why create an account">
+                    <div class="auth-story-top">
+                        <img src="/Logo.png" alt="" class="auth-story-logo">
+                        <h1>Your pantry, saved.</h1>
+                        <p>Sign in to keep your basket across your devices, check out securely, and follow every order from packing to pickup.</p>
+                    </div>
+                    <ul class="auth-benefits">
+                        <li><span>01</span><div>Your basket follows your account, not a shared browser session.</div></li>
+                        <li><span>02</span><div>Checkout with your address and contact details remembered.</div></li>
+                        <li><span>03</span><div>See your order history and pickup updates in one place.</div></li>
+                    </ul>
+                </section>
+
+                <section class="auth-card" aria-live="polite">
+                    <div id="auth-checkout-note" class="auth-checkout-note" hidden>Sign in or create an account to complete your checkout. Your basket will be waiting for you.</div>
+
+                    <div id="auth-logged-out">
+                        <div class="auth-tabs" role="tablist" aria-label="Account access">
+                            <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign in</button>
+                            <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+                        </div>
+
+                        <p class="auth-kicker">Welcome back</p>
+                        <h1 class="auth-title" id="auth-form-title">Sign in to your account</h1>
+                        <div class="auth-msg" id="auth-msg" role="status"></div>
+
+                        <form class="auth-form" id="signin-form">
+                            <div class="auth-field">
+                                <label for="si-email">Email</label>
+                                <input type="email" id="si-email" name="email" autocomplete="email" required placeholder="you@example.com">
+                            </div>
+                            <div class="auth-field">
+                                <label for="si-password">Password</label>
+                                <input type="password" id="si-password" name="password" autocomplete="current-password" required placeholder="Your password">
+                            </div>
+                            <button type="button" class="auth-forgot" id="forgot-password">Forgot password?</button>
+                            <button type="submit" class="auth-submit" id="signin-submit">Sign in</button>
+                        </form>
+
+                        <form class="auth-form" id="signup-form" hidden>
+                            <div class="auth-field">
+                                <label for="su-name">Full name</label>
+                                <input type="text" id="su-name" name="name" autocomplete="name" required placeholder="e.g. Rajesh Sharma">
+                            </div>
+                            <div class="auth-field">
+                                <label for="su-email">Email</label>
+                                <input type="email" id="su-email" name="email" autocomplete="email" required placeholder="you@example.com">
+                            </div>
+                            <div class="auth-field">
+                                <label for="su-phone">Phone (optional)</label>
+                                <input type="tel" id="su-phone" name="phone" autocomplete="tel" placeholder="+91 98765 43210">
+                            </div>
+                            <div class="auth-field">
+                                <label for="su-password">Password</label>
+                                <input type="password" id="su-password" name="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+                            </div>
+                            <button type="submit" class="auth-submit" id="signup-submit">Create account</button>
+                        </form>
+
+                        <form class="auth-form" id="reset-form" hidden>
+                            <div class="auth-field">
+                                <label for="rp-password">New password</label>
+                                <input type="password" id="rp-password" name="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+                            </div>
+                            <div class="auth-field">
+                                <label for="rp-confirm">Confirm new password</label>
+                                <input type="password" id="rp-confirm" name="confirm" autocomplete="new-password" minlength="6" required placeholder="Re-enter your password">
+                            </div>
+                            <button type="submit" class="auth-submit" id="reset-submit">Save new password</button>
+                        </form>
+
+                        <div class="auth-divider">or</div>
+                        <button type="button" class="auth-google" id="google-auth">
+                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.4a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-5 6.7-5Z"/></svg>
+                            Continue with Google
+                        </button>
+                        <p class="auth-legal">By continuing you agree to our store policies. Your cart is saved on this device until you sign in.</p>
+                    </div>
+
+                    <div id="auth-logged-in" hidden>
+                        <div class="auth-profile">
+                            <div class="auth-avatar" id="account-avatar">S</div>
+                            <div>
+                                <h2 id="account-name">Sanmita customer</h2>
+                                <p id="account-email"></p>
+                                <p id="account-phone"></p>
+                            </div>
+                        </div>
+                        <h3 class="auth-orders-title">Your orders</h3>
+                        <div class="auth-orders" id="account-orders">
+                            <div class="auth-empty">You have not placed an order yet.</div>
+                        </div>
+                        <button type="button" class="auth-submit" id="signout-btn">Sign out</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/supabase-config.js"></script>
+    <script src="/sanmita-cart.js"></script>
+    <script src="/sanmita-auth.js"></script>
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const redirectParam = params.get('redirect');
+            let redirectTarget = '/';
+            if (redirectParam) {
+                try { redirectTarget = decodeURIComponent(redirectParam); } catch (error) { redirectTarget = '/'; }
+            }
+            if (!redirectTarget || redirectTarget.startsWith('/login')) redirectTarget = '/';
+            const wantsCheckout = params.get('checkout') === '1' || redirectTarget.includes('checkout=1');
+            const authMode = params.get('mode');
+            const hasRecoveryHash = /(?:^|&)type=recovery(?:&|$)/.test(window.location.hash.replace(/^#/, '')) || params.get('type') === 'recovery';
+            let recoveryMode = hasRecoveryHash;
+            const oauthPendingKey = 'sanmita_oauth_redirect';
+            const loggedOut = document.getElementById('auth-logged-out');
+            const loggedIn = document.getElementById('auth-logged-in');
+            const message = document.getElementById('auth-msg');
+            const formTitle = document.getElementById('auth-form-title');
+            const checkoutNote = document.getElementById('auth-checkout-note');
+
+            if (wantsCheckout) {
+                checkoutNote.hidden = false;
+            }
+
+            function showMessage(text, type) {
+                message.textContent = text;
+                message.className = `auth-msg is-visible ${type === 'success' ? 'is-success' : 'is-error'}`;
+            }
+
+            function clearMessage() {
+                message.textContent = '';
+                message.className = 'auth-msg';
+            }
+
+            function setButtonLoading(button, loading, loadingText) {
+                if (!button) return;
+                if (loading) {
+                    button.dataset.original = button.textContent;
+                    button.textContent = loadingText;
+                    button.disabled = true;
+                } else {
+                    button.textContent = button.dataset.original || button.textContent;
+                    button.disabled = false;
+                }
+            }
+
+            function showTab(tab) {
+                const signin = tab === 'signin';
+                document.querySelectorAll('[data-auth-tab]').forEach((button) => {
+                    const active = button.dataset.authTab === tab;
+                    button.classList.toggle('is-active', active);
+                    button.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                document.getElementById('signin-form').hidden = !signin;
+                document.getElementById('signup-form').hidden = signin;
+                formTitle.textContent = signin ? 'Sign in to your account' : 'Create your account';
+                document.querySelector('.auth-kicker').textContent = signin ? 'Welcome back' : 'Join the pantry';
+                clearMessage();
+            }
+
+            function showResetForm() {
+                recoveryMode = true;
+                loggedOut.hidden = false;
+                loggedIn.hidden = true;
+                document.querySelector('.auth-tabs').hidden = true;
+                document.querySelector('.auth-kicker').hidden = true;
+                document.getElementById('signin-form').hidden = true;
+                document.getElementById('signup-form').hidden = true;
+                document.getElementById('reset-form').hidden = false;
+                document.querySelector('.auth-divider').hidden = true;
+                document.getElementById('google-auth').hidden = true;
+                document.querySelector('.auth-legal').hidden = true;
+                formTitle.textContent = 'Set a new password';
+                clearMessage();
+            }
+
+            if (window.supabaseClient) {
+                window.supabaseClient.auth.onAuthStateChange((event) => {
+                    if (event === 'PASSWORD_RECOVERY') showResetForm();
+                });
+            }
+
+            function initials(name, email) {
+                const source = (name || email || 'Sanmita').trim();
+                const parts = source.split(/\s+/).filter(Boolean);
+                if (parts.length > 1) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                return source.slice(0, 2).toUpperCase();
+            }
+
+            async function renderOrders(user) {
+                const container = document.getElementById('account-orders');
+                const client = window.supabaseClient;
+                if (!client) return;
+                try {
+                    const { data, error } = await client
+                        .from('orders')
+                        .select('id, total, status, created_at')
+                        .order('created_at', { ascending: false })
+                        .limit(20);
+                    if (error) throw error;
+                    if (!data || !data.length) {
+                        container.innerHTML = '<div class="auth-empty">You have not placed an order yet.</div>';
+                        return;
+                    }
+                    container.innerHTML = data.map((order) => {
+                        const date = new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                        const total = '₹' + Number(order.total || 0).toLocaleString('en-IN');
+                        return `<div class="auth-order"><div><strong>Order #${String(order.id).slice(0, 8)}</strong><span>${date} · ${order.status || 'pending'}</span></div><div class="auth-order-total">${total}</div></div>`;
+                    }).join('');
+                } catch (error) {
+                    container.innerHTML = '<div class="auth-empty">Order history will appear here after your first order.</div>';
+                }
+            }
+
+            async function renderAccount(user) {
+                if (!user) {
+                    loggedOut.hidden = false;
+                    loggedIn.hidden = true;
+                    return;
+                }
+                loggedOut.hidden = true;
+                loggedIn.hidden = false;
+                const meta = user.user_metadata || {};
+                let profile = null;
+                if (window.supabaseClient) {
+                    try {
+                        const result = await window.supabaseClient.from('profiles').select('full_name, phone').eq('id', user.id).maybeSingle();
+                        profile = result.data || null;
+                    } catch (error) {
+                        profile = null;
+                    }
+                }
+                const name = (profile && profile.full_name) || meta.full_name || meta.name || (user.email || '').split('@')[0] || 'Sanmita customer';
+                document.getElementById('account-avatar').textContent = initials(name, user.email);
+                document.getElementById('account-name').textContent = name;
+                document.getElementById('account-email').textContent = user.email || '';
+                const phone = (profile && profile.phone) || meta.phone || '';
+                document.getElementById('account-phone').textContent = phone ? `Phone: ${phone}` : '';
+                document.getElementById('account-phone').hidden = !phone;
+                await renderOrders(user);
+            }
+
+            function redirectAfterAuth(user) {
+                if (!user) return;
+                window.location.href = redirectTarget;
+            }
+
+            async function completeAuth(user) {
+                if (!user) return;
+                if (window.SanmitaCart) {
+                    await window.SanmitaCart.handleSignIn(user);
+                }
+                redirectAfterAuth(user);
+            }
+
+            document.querySelectorAll('[data-auth-tab]').forEach((button) => {
+                button.addEventListener('click', () => showTab(button.dataset.authTab));
+            });
+
+            document.getElementById('signin-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearMessage();
+                const button = document.getElementById('signin-submit');
+                setButtonLoading(button, true, 'Signing in...');
+                const email = document.getElementById('si-email').value.trim();
+                const password = document.getElementById('si-password').value;
+                const { data, error } = await window.SanmitaAuth.signIn(email, password);
+                setButtonLoading(button, false);
+                if (error) {
+                    showMessage(error.message || 'Could not sign in. Please check your details.', 'error');
+                    return;
+                }
+                await completeAuth(data.user);
+            });
+
+            document.getElementById('signup-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearMessage();
+                const button = document.getElementById('signup-submit');
+                setButtonLoading(button, true, 'Creating account...');
+                const fullName = document.getElementById('su-name').value.trim();
+                const email = document.getElementById('su-email').value.trim();
+                const phone = document.getElementById('su-phone').value.trim();
+                const password = document.getElementById('su-password').value;
+                const { data, error } = await window.SanmitaAuth.signUp({ fullName, email, password, phone });
+                setButtonLoading(button, false);
+                if (error) {
+                    showMessage(error.message || 'Could not create your account.', 'error');
+                    return;
+                }
+                if (data.session && data.user) {
+                    await completeAuth(data.user);
+                    return;
+                }
+                showTab('signin');
+                document.getElementById('si-email').value = email;
+                showMessage('Account created. Check your email to confirm, then sign in with your password.', 'success');
+            });
+
+            document.getElementById('google-auth').addEventListener('click', async () => {
+                clearMessage();
+                const button = document.getElementById('google-auth');
+                setButtonLoading(button, true, 'Redirecting...');
+                try {
+                    sessionStorage.setItem(oauthPendingKey, redirectTarget);
+                    await window.SanmitaAuth.signInWithGoogle(`${window.location.origin}/login?redirect=${encodeURIComponent(redirectTarget)}`);
+                } catch (error) {
+                    setButtonLoading(button, false);
+                    showMessage(error.message || 'Google sign in is not available right now.', 'error');
+                }
+            });
+
+            document.getElementById('forgot-password').addEventListener('click', async () => {
+                const email = document.getElementById('si-email').value.trim();
+                if (!email) {
+                    showMessage('Enter your email above and tap “Forgot password?” again.', 'error');
+                    return;
+                }
+                if (!window.supabaseClient) return;
+                const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: `${window.location.origin}/login`
+                });
+                if (error) {
+                    showMessage(error.message || 'Could not send the reset email.', 'error');
+                    return;
+                }
+                showMessage('Password reset email sent. Check your inbox.', 'success');
+            });
+
+            document.getElementById('reset-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearMessage();
+                const password = document.getElementById('rp-password').value;
+                const confirm = document.getElementById('rp-confirm').value;
+                if (password !== confirm) {
+                    showMessage('The two passwords do not match.', 'error');
+                    return;
+                }
+                const button = document.getElementById('reset-submit');
+                setButtonLoading(button, true, 'Saving...');
+                const { error } = await window.supabaseClient.auth.updateUser({ password });
+                setButtonLoading(button, false);
+                if (error) {
+                    showMessage(error.message || 'Could not update your password.', 'error');
+                    return;
+                }
+                showMessage('Password updated. Taking you back now.', 'success');
+                window.setTimeout(async () => {
+                    const { data } = await window.supabaseClient.auth.getSession();
+                    await completeAuth(data.session && data.session.user);
+                }, 700);
+            });
+
+            document.getElementById('signout-btn').addEventListener('click', async () => {
+                await window.SanmitaAuth.signOut();
+                window.location.reload();
+            });
+
+            window.addEventListener('sanmita:auth', (event) => {
+                const user = event.detail && event.detail.user;
+                renderAccount(user);
+            });
+
+            (async function init() {
+                await window.SanmitaAuth.ready;
+                const oauthPending = sessionStorage.getItem(oauthPendingKey);
+                const user = window.SanmitaAuth.user;
+                if (recoveryMode) {
+                    showResetForm();
+                    return;
+                }
+                if (user && oauthPending) {
+                    sessionStorage.removeItem(oauthPendingKey);
+                    await completeAuth(user);
+                    return;
+                }
+                await renderAccount(user);
+                if (!user && authMode === 'signup') showTab('signup');
+            })();
+        })();
+    </script>
+</body>
+</html>

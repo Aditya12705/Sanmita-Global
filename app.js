@@ -84,6 +84,7 @@ function loadStoredProducts() {
 let products = loadStoredProducts();
 
 let cart = [];
+const RAZORPAY_KEY = 'rzp_live_YOUR_RAZORPAY_KEY';
 let lastFocused = null;
 let toastTimer = null;
 let supabaseReady = false;
@@ -133,35 +134,17 @@ async function saveNewsletter(email) {
     }
 }
 
-async function saveCart(cartData) {
-    try {
-        await waitForSupabase();
-        const { error } = await window.supabaseClient.from('cart_items').upsert([{
-            id: 'session_cart',
-            items: cartData,
-            updated_at: new Date().toISOString()
-        }], { onConflict: 'id' });
-        if (error) throw error;
-        return true;
-    } catch (err) {
-        console.error('Error saving cart:', err);
-        return false;
+function saveCart(cartData) {
+    if (window.SanmitaCart) {
+        window.SanmitaCart.saveCart(cartData);
     }
 }
 
 async function loadCart() {
-    try {
-        await waitForSupabase();
-        const { data, error } = await window.supabaseClient.from('cart_items').select('items').eq('id', 'session_cart').single();
-        if (error && error.code !== 'PGRST116') {
-            console.warn('Cart load warning:', error.message);
-            return [];
-        }
-        return data?.items || [];
-    } catch (err) {
-        console.warn('Cart load failed, starting empty:', err.message);
-        return [];
+    if (window.SanmitaCart) {
+        return window.SanmitaCart.loadForCurrentUser();
     }
+    return [];
 }
 
 function getRandomItems(arr, count) {
@@ -288,7 +271,6 @@ function addToCart(id) {
         cart.push({ ...product, productId: product.id, weight, lineId, qty: 1 });
     }
     updateCartUI();
-    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
     const badge = document.getElementById("cart-badge");
     if (badge) {
@@ -345,7 +327,6 @@ function changeQty(lineKey, delta) {
         cart = cart.filter((entry) => String(entry.lineId || `${entry.id}:${entry.weight || '1kg'}`) !== key);
     }
     updateCartUI();
-    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
 }
 
@@ -353,7 +334,6 @@ function removeFromCart(lineKey) {
     const key = decodeURIComponent(String(lineKey));
     cart = cart.filter((item) => String(item.lineId || `${item.id}:${item.weight || '1kg'}`) !== key);
     updateCartUI();
-    localStorage.setItem('sanmita_cart', JSON.stringify(cart));
     saveCart(cart);
 }
 
@@ -464,6 +444,7 @@ function checkoutCart() {
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const totalEl = document.getElementById("co-modal-total");
     if (totalEl) totalEl.textContent = formatINR(total);
+    updateCheckoutAuthUI();
     toggleCart(false);
     toggleCheckoutModal(true);
 }
@@ -478,8 +459,54 @@ function toggleCheckoutModal(force) {
     document.body.classList.toggle("no-scroll", shouldOpen);
 }
 
+function checkoutRedirectUrl() {
+    const current = window.location.pathname + window.location.search;
+    const base = current.includes('?') ? current : `${current}?`;
+    return `${base}${base.endsWith('?') ? '' : '&'}checkout=1`;
+}
+
+function updateCheckoutAuthUI() {
+    const gate = document.getElementById("checkout-gate");
+    const form = document.getElementById("checkout-form");
+    if (!gate || !form) return;
+    const user = window.SanmitaAuth && window.SanmitaAuth.user;
+    gate.hidden = Boolean(user);
+    form.querySelectorAll('.form-group, .checkout-total-row, button[type="submit"]').forEach((element) => {
+        element.hidden = !user;
+    });
+
+    const redirect = encodeURIComponent(checkoutRedirectUrl());
+    const loginLink = document.getElementById("checkout-login-link");
+    const signupLink = document.getElementById("checkout-signup-link");
+    if (loginLink) loginLink.href = `/login?redirect=${redirect}`;
+    if (signupLink) signupLink.href = `/login?redirect=${redirect}&mode=signup`;
+    if (!user) return;
+
+    const meta = user.user_metadata || {};
+    const nameInput = document.getElementById("co-name");
+    const phoneInput = document.getElementById("co-phone");
+    if (nameInput && !nameInput.value) nameInput.value = meta.full_name || meta.name || '';
+    if (phoneInput && !phoneInput.value) phoneInput.value = meta.phone || '';
+}
+
+async function startCheckoutGoogleAuth() {
+    const target = checkoutRedirectUrl();
+    try {
+        sessionStorage.setItem('sanmita_oauth_redirect', target);
+        await window.SanmitaAuth.signInWithGoogle(`${window.location.origin}/login?redirect=${encodeURIComponent(target)}`);
+    } catch (error) {
+        showToast('Google sign in is not available right now.');
+    }
+}
+
 async function submitCheckoutOrder(event) {
     event.preventDefault();
+    const user = window.SanmitaAuth && window.SanmitaAuth.user;
+    if (!user) {
+        updateCheckoutAuthUI();
+        showToast('Please sign in or create an account to checkout.');
+        return;
+    }
     const name = document.getElementById("co-name").value.trim();
     const phone = document.getElementById("co-phone").value.trim();
     const address = document.getElementById("co-address").value.trim();
@@ -493,37 +520,43 @@ async function submitCheckoutOrder(event) {
 
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const orderData = {
+        user_id: user.id,
         name,
         phone,
         address,
         fulfillment,
-        payment,
+        payment_method: payment,
         items: cart,
         total,
+        status: 'pending',
         created_at: new Date().toISOString()
     };
 
     if (payment === 'razorpay') {
+        if (RAZORPAY_KEY.includes('YOUR_RAZORPAY_KEY')) {
+            showToast('Online payment is not configured yet. Please choose pay on delivery or pickup.');
+            return;
+        }
         try {
             var options = {
-                "key": "rzp_live_YOUR_RAZORPAY_KEY",
+                "key": RAZORPAY_KEY,
                 "amount": total * 100,
                 "currency": "INR",
                 "name": "Sanmita Globals",
                 "description": `Pantry Order (${cart.length} items)`,
                 "image": "/Logo.png",
                 "handler": function (response){
-                    alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    orderData.payment_id = response.razorpay_payment_id;
                     finalizeOrder(orderData);
                 },
-                "prefill": { name, email: "customer@sanmitaglobal.com", phone },
+                "prefill": { name, email: user.email || "", phone },
                 "theme": { "color": "#1d2922" }
             };
             var rzp1 = new Razorpay(options);
             rzp1.open();
             return;
         } catch (e) {
-            // fallback
+            // fall through to pay on delivery/pickup
         }
     }
 
@@ -531,15 +564,23 @@ async function submitCheckoutOrder(event) {
 }
 
 async function finalizeOrder(orderData) {
+    const user = window.SanmitaAuth && window.SanmitaAuth.user;
+    if (!user) {
+        showToast('Please sign in to place your order.');
+        return;
+    }
     try {
         await waitForSupabase();
-        await window.supabaseClient.from('checkout_requests').insert([orderData]);
+        const { error } = await window.supabaseClient.from('orders').insert([orderData]);
+        if (error) throw error;
     } catch (err) {
         console.warn('Order save notice:', err);
+        showToast('We could not save the order. Please try again.');
+        return;
     }
     showToast(`Order placed successfully! We will call ${orderData.phone} to confirm.`);
     cart = [];
-    localStorage.removeItem('sanmita_cart');
+    if (window.SanmitaCart) window.SanmitaCart.clearCart();
     updateCartUI();
     toggleCheckoutModal(false);
 }
@@ -703,28 +744,37 @@ async function init() {
         }
     }
 
+    if (window.SanmitaAuth) {
+        await window.SanmitaAuth.ready;
+    }
+
     products = loadStoredProducts();
-
-    let storedCart = [];
-    try {
-        const parsed = JSON.parse(localStorage.getItem('sanmita_cart') || '[]');
-        if (Array.isArray(parsed)) storedCart = parsed;
-    } catch (e) {
-        storedCart = [];
-    }
-
-    if (storedCart.length) {
-        cart = storedCart;
-    } else {
-        const savedCart = await loadCart();
-        if (savedCart && savedCart.length) {
-            cart = savedCart;
-            localStorage.setItem('sanmita_cart', JSON.stringify(cart));
-        }
-    }
+    cart = window.SanmitaCart ? await window.SanmitaCart.loadForCurrentUser() : [];
 
     renderProducts("All");
     updateCartUI();
+    updateCheckoutAuthUI();
+
+    window.addEventListener('sanmita:cart', () => {
+        if (!window.SanmitaCart) return;
+        cart = window.SanmitaCart.getCart();
+        updateCartUI();
+    });
+
+    window.addEventListener('sanmita:auth', () => {
+        if (!window.SanmitaCart) return;
+        cart = window.SanmitaCart.getCart();
+        updateCartUI();
+        updateCheckoutAuthUI();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === '1' && window.SanmitaAuth && window.SanmitaAuth.user) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('checkout');
+        window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        window.setTimeout(() => checkoutCart(), 350);
+    }
 
     const enquiryForm = document.getElementById("enquiry-form-el");
     if (enquiryForm) {

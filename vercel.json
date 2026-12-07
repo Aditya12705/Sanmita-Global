@@ -10,6 +10,8 @@
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/login", "destination": "/auth.html" },
+    { "source": "/account", "destination": "/auth.html" },
     { "source": "/product/:id", "destination": "/product-detail.html?id=:id" },
     { "source": "/(.*)", "destination": "/$1" }
   ]
