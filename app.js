@@ -492,7 +492,7 @@ async function startCheckoutGoogleAuth() {
     const target = checkoutRedirectUrl();
     try {
         sessionStorage.setItem('sanmita_oauth_redirect', target);
-        await window.SanmitaAuth.signInWithGoogle(`${window.location.origin}/login?redirect=${encodeURIComponent(target)}`);
+        await window.SanmitaAuth.signInWithGoogle(target);
     } catch (error) {
         showToast('Google sign in is not available right now.');
     }

@@ -338,7 +338,7 @@
                 setButtonLoading(button, true, 'Redirecting...');
                 try {
                     sessionStorage.setItem(oauthPendingKey, redirectTarget);
-                    await window.SanmitaAuth.signInWithGoogle(`${window.location.origin}/login?redirect=${encodeURIComponent(redirectTarget)}`);
+                    await window.SanmitaAuth.signInWithGoogle(redirectTarget);
                 } catch (error) {
                     setButtonLoading(button, false);
                     showMessage(error.message || 'Google sign in is not available right now.', 'error');

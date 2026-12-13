@@ -85,13 +85,26 @@
         });
     }
 
-    async function signInWithGoogle(redirectTo) {
+    function authCallbackPath() {
+        const host = window.location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) {
+            return '/auth.html';
+        }
+        return '/login';
+    }
+
+    function authCallbackUrl(redirectTarget) {
+        const target = redirectTarget || (window.location.pathname + window.location.search);
+        return `${window.location.origin}${authCallbackPath()}?redirect=${encodeURIComponent(target)}`;
+    }
+
+    async function signInWithGoogle(redirectTarget) {
         const client = await waitForClient();
         if (!client) throw new Error('Google sign in is not available right now.');
         return client.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: redirectTo || `${window.location.origin}/login`
+                redirectTo: authCallbackUrl(redirectTarget)
             }
         });
     }
