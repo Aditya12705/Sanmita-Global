@@ -500,8 +500,8 @@
                 <div class="form-group">
                     <label for="co-payment">Payment method</label>
                     <select id="co-payment">
-                        <option value="razorpay">Pay Online (Razorpay / UPI / Cards)</option>
-                        <option value="cod" selected>Cash on Delivery / Pay at Pickup</option>
+                        <option value="razorpay" selected>Pay Online (Razorpay / UPI / Cards)</option>
+                        <option value="cod">Cash on Delivery / Pay at Pickup</option>
                     </select>
                 </div>
                 <div class="checkout-total-row">
@@ -525,6 +525,8 @@
     <script src="supabase-config.js"></script>
     <script src="sanmita-cart.js"></script>
     <script src="sanmita-auth.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="sanmita-payments.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

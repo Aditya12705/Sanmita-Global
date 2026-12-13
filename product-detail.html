@@ -251,6 +251,7 @@
 <script src="/supabase-config.js"></script>
 <script src="/sanmita-cart.js"></script>
 <script src="/sanmita-auth.js"></script>
+<script src="/sanmita-payments.js"></script>
 <script>
 const defaultProducts = [
     { id: 1, name: "Cashew W320", category: "Nuts", price: 1125, originalPrice: 1400, image: "E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png", images: ["E Commerce Images/Cashew 320/Bowl of Cashews on Wood and Marble.png","E Commerce Images/Cashew 320/Cashew-320.webp","E Commerce Images/Cashew 320/Cashew Nuts- 320.webp"], desc: "Premium grade whole white cashews (W320 count) with supreme crunch and creamy texture." },
@@ -345,7 +346,6 @@ const product = products.find((item) => Number(item.id) === productId) || produc
 
 let currentWeight = '1kg';
 let currentUnitPrice = 0;
-const RAZORPAY_KEY = 'rzp_live_YOUR_RAZORPAY_KEY';
 let currentUnitOriginal = 0;
 
 function formatINR(value) {
@@ -758,31 +758,47 @@ async function submitCheckoutOrder(event) {
     };
 
     if (payment === 'razorpay') {
-        if (RAZORPAY_KEY.includes('YOUR_RAZORPAY_KEY')) {
-            alert('Online payment is not configured yet. Please choose pay on delivery or pickup.');
+        if (!window.SanmitaPayments) {
+            alert('Online payment is still loading. Please try again.');
             return;
+        }
+        const submitButton = document.querySelector('#checkout-form button[type="submit"]');
+        const originalButtonHtml = submitButton ? submitButton.innerHTML : '';
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Opening payment...';
         }
         try {
-            var options = {
-                "key": RAZORPAY_KEY,
-                "amount": total * 100,
-                "currency": "INR",
-                "name": "Sanmita Globals",
-                "description": `Pantry Order (${cart.length} items)`,
-                "image": "/Logo.png",
-                "handler": function (response){
-                    orderData.payment_id = response.razorpay_payment_id;
-                    finalizeOrder(orderData);
-                },
-                "prefill": { name, email: user.email || "", phone },
-                "theme": { "color": "#1d2922" }
-            };
-            var rzp1 = new Razorpay(options);
-            rzp1.open();
-            return;
-        } catch (e) {
-            // fall through to pay on delivery/pickup
+            const result = await window.SanmitaPayments.start({
+                amount: Math.round(total * 100),
+                currency: 'INR',
+                receipt: `order_${Date.now()}`,
+                description: `Pantry Order (${cart.length} items)`,
+                prefill: { name, email: user.email || '', phone },
+                notes: { customer_name: name, customer_phone: phone },
+            });
+            orderData.payment_id = result.payment.razorpay_payment_id;
+            orderData.status = 'confirmed';
+            await finalizeOrder(orderData);
+        } catch (error) {
+            if (error.code === 'PAYMENT_CANCELLED') {
+                alert('Payment cancelled. Your order was not placed.');
+            } else if (error.code === 'PAYMENT_FAILED') {
+                alert(error.message || 'Payment failed. Please try again.');
+            } else if (error.code === 'PAYMENT_VERIFICATION_FAILED') {
+                const paymentId = error.payment?.razorpay_payment_id || '';
+                alert(`Payment could not be verified${paymentId ? ` (${paymentId})` : ''}. Please contact support.`);
+            } else {
+                alert(error.message || 'Could not start online payment.');
+            }
+            console.error('Razorpay checkout error:', error);
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonHtml;
+            }
         }
+        return;
     }
 
     finalizeOrder(orderData);
@@ -911,8 +927,8 @@ function startRazorpayCheckout() {
             <div class="form-group">
                 <label for="co-payment">Payment method</label>
                 <select id="co-payment">
-                    <option value="razorpay">Pay Online (Razorpay / UPI / Cards)</option>
-                    <option value="cod" selected>Cash on Delivery / Pay at Pickup</option>
+                    <option value="razorpay" selected>Pay Online (Razorpay / UPI / Cards)</option>
+                    <option value="cod">Cash on Delivery / Pay at Pickup</option>
                 </select>
             </div>
             <div class="checkout-total-row">

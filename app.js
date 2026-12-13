@@ -84,7 +84,6 @@ function loadStoredProducts() {
 let products = loadStoredProducts();
 
 let cart = [];
-const RAZORPAY_KEY = 'rzp_live_YOUR_RAZORPAY_KEY';
 let lastFocused = null;
 let toastTimer = null;
 let supabaseReady = false;
@@ -533,31 +532,47 @@ async function submitCheckoutOrder(event) {
     };
 
     if (payment === 'razorpay') {
-        if (RAZORPAY_KEY.includes('YOUR_RAZORPAY_KEY')) {
-            showToast('Online payment is not configured yet. Please choose pay on delivery or pickup.');
+        if (!window.SanmitaPayments) {
+            showToast('Online payment is still loading. Please try again.');
             return;
+        }
+        const submitButton = document.querySelector('#checkout-form button[type="submit"]');
+        const originalButtonHtml = submitButton ? submitButton.innerHTML : '';
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Opening payment...';
         }
         try {
-            var options = {
-                "key": RAZORPAY_KEY,
-                "amount": total * 100,
-                "currency": "INR",
-                "name": "Sanmita Globals",
-                "description": `Pantry Order (${cart.length} items)`,
-                "image": "/Logo.png",
-                "handler": function (response){
-                    orderData.payment_id = response.razorpay_payment_id;
-                    finalizeOrder(orderData);
-                },
-                "prefill": { name, email: user.email || "", phone },
-                "theme": { "color": "#1d2922" }
-            };
-            var rzp1 = new Razorpay(options);
-            rzp1.open();
-            return;
-        } catch (e) {
-            // fall through to pay on delivery/pickup
+            const result = await window.SanmitaPayments.start({
+                amount: Math.round(total * 100),
+                currency: 'INR',
+                receipt: `order_${Date.now()}`,
+                description: `Pantry Order (${cart.length} items)`,
+                prefill: { name, email: user.email || '', phone },
+                notes: { customer_name: name, customer_phone: phone },
+            });
+            orderData.payment_id = result.payment.razorpay_payment_id;
+            orderData.status = 'confirmed';
+            await finalizeOrder(orderData);
+        } catch (error) {
+            if (error.code === 'PAYMENT_CANCELLED') {
+                showToast('Payment cancelled. Your order was not placed.');
+            } else if (error.code === 'PAYMENT_FAILED') {
+                showToast(error.message || 'Payment failed. Please try again.');
+            } else if (error.code === 'PAYMENT_VERIFICATION_FAILED') {
+                const paymentId = error.payment?.razorpay_payment_id || '';
+                showToast(`Payment could not be verified${paymentId ? ` (${paymentId})` : ''}. Please contact support.`);
+            } else {
+                showToast(error.message || 'Could not start online payment.');
+            }
+            console.error('Razorpay checkout error:', error);
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonHtml;
+            }
         }
+        return;
     }
 
     finalizeOrder(orderData);

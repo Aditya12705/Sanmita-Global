@@ -2,7 +2,10 @@
   "name": "sanmita-globals",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "dependencies": {
-    "nodemailer": "^6.9.13"
+    "dotenv": "^18.0.10",
+    "nodemailer": "^6.9.13",
+    "razorpay": "^2.9.8"
   }
 }
